@@ -5,7 +5,7 @@ A collection of document deskewing methods, plus a browser demo of the text-line
 ## Browser demos
 
 - [`index.html`](./index.html) — **OpenCV.js baseline.** Pick the bundled photo of a page lying on a desk (default) or a flat scan, detect the skew angle from dilated text-line contours, and rotate the page back with `warpAffine`. The detected rectangles and the measured tilt are drawn over the input; a correction-angle slider lets you override the median estimate. The banner explains when a simple deskew is not enough and links to the [Dynamsoft Capture Vision production scanner tutorial](https://www.dynamsoft.com/codepool/build-multi-page-document-scanner-web-app.html) and the [online demo](https://www.dynamsoft.com/codepool/demos/multi-document-capture/).
-- [`dwt-index.html`](./dwt-index.html) — the original [Dynamic Web TWAIN](https://www.dynamsoft.com/web-twain/overview) 19.5.0 desktop scanning app with `GetSkewAngle` / `Rotate`, kept as the product-side reference.
+- [`dwt-index.html`](./dwt-index.html) — the original [Dynamic Web TWAIN](https://www.dynamsoft.com/web-twain/overview) 19.5.1 desktop scanning app with `GetSkewAngle` / `Rotate`, kept as the product-side reference.
 
 Serve the folder over any static server (camera/OpenCV.js loading needs a real origin):
 

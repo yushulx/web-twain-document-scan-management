@@ -27,12 +27,12 @@ stored in this repository. Pick one of the three options below.
 
 - CDN (recommended):
   ```html
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/dwt@19.5.0/dist/dynamsoft.webtwain.min.js"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/dwt@19.5.1/dist/dynamsoft.webtwain.min.js"></script>
 
   <script type="text/javascript">
-      Dynamsoft.DWT.ResourcesPath = 'https://cdn.jsdelivr.net/npm/dwt@19.5.0/dist';
+      Dynamsoft.DWT.ResourcesPath = 'https://cdn.jsdelivr.net/npm/dwt@19.5.1/dist';
       // jsDelivr refuses files above 20 MB, so the service installers come from unpkg.
-      Dynamsoft.DWT.ServiceInstallerLocation = 'https://unpkg.com/dwt@19.5.0/dist/dist/';
+      Dynamsoft.DWT.ServiceInstallerLocation = 'https://unpkg.com/dwt@19.5.1/dist/dist/';
   </script>
   ```
 
@@ -121,7 +121,6 @@ articles reference is versioned and updated together with the rest of the reposi
 - [Angular Document Scanner](./examples/angular-document-scanner/)
 - [Clean and Repair Scanned Documents](./examples/clean-and-repair-scanned-documents/)
 - [Deskew](./examples/deskew/)
-- [Document Scanner Chrome Extension](./examples/document-scanner-chrome-extension/)
 - [Document Scanner Lit Element](./examples/document-scanner-lit-element/)
 - [Document Viewer Samples](./examples/document-viewer-samples/)
 - [Electron Quasar Document Scanner](./examples/electron-quasar-document-scanner/)

@@ -21,6 +21,6 @@
     "author": "yushulx",
     "homepage": "https://www.dynamsoft.com/web-twain/overview/",
     "dependencies": {
-        "dwt": "^19.5.0"
+        "dwt": "^19.5.1"
     }
 }

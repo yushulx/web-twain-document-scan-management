@@ -31,7 +31,7 @@ https://github.com/user-attachments/assets/e19f3847-35d4-4341-8cfc-5d4ac02a7a6d
 1. Clone or download this project to your local machine
 
    The Dynamic Web TWAIN runtime is loaded from the jsDelivr CDN
-   (`dwt@19.5.0`), so no SDK files are needed in this folder. Since 19.5 the
+   (`dwt@19.5.1`), so no SDK files are needed in this folder. Since 19.5 the
    `dynamsoft.webtwain.min.js` bundle already contains the OCR Connector — there is
    no separate `dynamsoft.webtwain.addon.ocrkit.js` to copy anymore. The
    `Resources/addon` folder still holds the optional add-on shims from the
@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/e19f3847-35d4-4341-8cfc-5d4ac02a7a6d
    ```
 
    The desktop service installers are served from
-   `https://unpkg.com/dwt@19.5.0/dist/dist/` through
+   `https://unpkg.com/dwt@19.5.1/dist/dist/` through
    `Dynamsoft.DWT.ServiceInstallerLocation`. For a fully offline deployment,
    download the [full package](https://www.dynamsoft.com/web-twain/downloads/),
    copy its `dist` folder to `Resources/`, and point both `ResourcesPath` and

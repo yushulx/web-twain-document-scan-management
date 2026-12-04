@@ -8,7 +8,7 @@
 // once it lapses. Replace it with your own from
 // https://www.dynamsoft.com/customer/license/trialLicense?product=dwt
 Dynamsoft.DWT.ProductKey = "DLS2eyJoYW5kc2hha2VDb2RlIjoiMjAwMDAxLTE2NDk4Mjk3OTI2MzUiLCJvcmdhbml6YXRpb25JRCI6IjIwMDAwMSIsInNlc3Npb25QYXNzd29yZCI6IndTcGR6Vm05WDJrcEQ5YUoifQ==";
-Dynamsoft.DWT.ResourcesPath = "https://unpkg.com/dwt@19.5.0/dist/";
+Dynamsoft.DWT.ResourcesPath = "https://unpkg.com/dwt@19.5.1/dist/";
 Dynamsoft.DWT.AutoLoad = false;
 
 // --- Global State ---

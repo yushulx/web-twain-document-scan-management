@@ -35,10 +35,10 @@ Service, which drives TWAIN, WIA, ICA or SANE.
 
 | Platform | Installer |
 | --- | --- |
-| Windows | [DynamicWebTWAINServiceSetup.msi](https://unpkg.com/dwt@19.5.0/dist/dist/DynamicWebTWAINServiceSetup.msi) |
-| macOS | [DynamicWebTWAINServiceSetup.pkg](https://unpkg.com/dwt@19.5.0/dist/dist/DynamicWebTWAINServiceSetup.pkg) |
-| Linux (deb) | [DynamicWebTWAINServiceSetup.deb](https://unpkg.com/dwt@19.5.0/dist/dist/DynamicWebTWAINServiceSetup.deb) |
-| Linux (rpm) | [DynamicWebTWAINServiceSetup.rpm](https://unpkg.com/dwt@19.5.0/dist/dist/DynamicWebTWAINServiceSetup.rpm) |
+| Windows | [DynamicWebTWAINServiceSetup.msi](https://unpkg.com/dwt@19.5.1/dist/dist/DynamicWebTWAINServiceSetup.msi) |
+| macOS | [DynamicWebTWAINServiceSetup.pkg](https://unpkg.com/dwt@19.5.1/dist/dist/DynamicWebTWAINServiceSetup.pkg) |
+| Linux (deb) | [DynamicWebTWAINServiceSetup.deb](https://unpkg.com/dwt@19.5.1/dist/dist/DynamicWebTWAINServiceSetup.deb) |
+| Linux (rpm) | [DynamicWebTWAINServiceSetup.rpm](https://unpkg.com/dwt@19.5.1/dist/dist/DynamicWebTWAINServiceSetup.rpm) |
 
 The service listens on `127.0.0.1:18622` (HTTP) and `18623` (HTTPS). Open
 `http://127.0.0.1:18622/` in a browser — any HTTP response means it is running.
