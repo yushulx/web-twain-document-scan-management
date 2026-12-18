@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>PDF Form Filler — Dynamsoft Document Viewer 5.1 Demo</title>
+    <meta name="description"
+        content="Fill real AcroForm PDF forms in the browser with Dynamsoft Document Viewer 5.1: guided field panel, calculated totals, conditional fields, handwritten or typed signatures, and editable or flattened PDF export.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Dynamsoft Document Viewer 5.1.0: core + annotation plugin + form plugin -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dynamsoft-document-viewer@5.1.0/dist/ddv.css">
+    <script src="https://cdn.jsdelivr.net/npm/dynamsoft-document-viewer@5.1.0/dist/ddv.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dynamsoft-document-viewer@5.1.0/dist/plugins/ddv-plugin-annotation.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dynamsoft-document-viewer@5.1.0/dist/plugins/ddv-plugin-form.js"></script>
+</head>
+
+<body>
+    <div class="demo-shell pff-shell">
+        <header class="pff-header">
+            <div class="pff-brand">
+                <img class="brand-logo" src="dynamsoft-logo-landing.svg" width="159" height="39" alt="Dynamsoft">
+                <span class="brand-divider" aria-hidden="true"></span>
+                <h1><span class="brand-tag">Free</span>PDF Form Filler</h1>
+            </div>
+            <p class="pff-subtitle">Pick a realistic form, fill it on the PDF or in the guided panel, add a
+                signature and export a finished PDF — all in the browser.</p>
+        </header>
+
+        <main id="pff-app" class="pff-app" aria-busy="true">
+            <div class="pff-bar">
+                <div class="pff-tabs" id="scenario-tabs" role="tablist" aria-label="PDF form scenarios">
+                    <!-- scenario tabs are rendered by app.js -->
+                    <button type="button" class="pff-tab pff-tab-open" id="btn-open-pdf" title="Open a fillable PDF from your computer">
+                        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                            <path d="M12 16V4m0 0L8 8m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" fill="none"
+                                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        Open PDF
+                    </button>
+                    <input type="file" id="open-pdf-input" accept="application/pdf,.pdf" hidden>
+                </div>
+                <div class="pff-actions">
+                    <button type="button" class="pff-btn pff-btn-secondary" id="btn-fill" disabled>
+                        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                            <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        Fill sample
+                    </button>
+                    <button type="button" class="pff-btn pff-btn-secondary" id="btn-clear" disabled>Clear</button>
+                    <div class="pff-split" id="export-split">
+                        <button type="button" class="pff-btn pff-btn-primary" id="btn-export" disabled>
+                            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                                <path d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16" fill="none" stroke="currentColor"
+                                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <span id="btn-export-label">Export PDF</span>
+                        </button>
+                        <button type="button" class="pff-btn pff-btn-primary pff-split-toggle" id="btn-export-menu"
+                            aria-label="More export options" aria-haspopup="true" aria-expanded="false" disabled>
+                            <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+                                <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </button>
+                        <div class="pff-menu" id="export-menu" hidden>
+                            <button type="button" class="pff-menu-item" data-export="annotation">
+                                <span class="pff-menu-title">Editable PDF</span>
+                                <span class="pff-menu-desc">Keep AcroForm fields and the signature stamp editable.</span>
+                            </button>
+                            <button type="button" class="pff-menu-item" data-export="flatten">
+                                <span class="pff-menu-title">Flattened PDF</span>
+                                <span class="pff-menu-desc">Bake fields and signature into the page — best for sending a final copy.</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pff-grid">
+                <section class="pff-viewer-card" aria-label="PDF viewer">
+                    <div id="viewer" class="pff-viewer"></div>
+                    <div class="pff-place-banner" id="place-banner" hidden>
+                        <span>Click on the PDF page where you want to place your signature.</span>
+                        <button type="button" class="pff-link-btn" id="place-cancel">Cancel</button>
+                    </div>
+                    <div class="pff-viewer-overlay" id="viewer-loading">
+                        <div class="pff-spinner" aria-hidden="true"></div>
+                        <p id="viewer-loading-text">Loading Dynamsoft Document Viewer…</p>
+                    </div>
+                    <div class="pff-viewer-overlay pff-viewer-error" id="viewer-error" hidden>
+                        <strong>Could not load the viewer.</strong>
+                        <p id="viewer-error-text"></p>
+                        <button type="button" class="pff-btn pff-btn-secondary" id="viewer-retry">Try again</button>
+                    </div>
+                </section>
+
+                <aside class="pff-assistant" aria-label="Form assistant">
+                    <div class="pff-assistant-head">
+                        <div>
+                            <span class="pff-badge" id="doc-badge">Procurement</span>
+                            <h2 id="assistant-title">Purchase order</h2>
+                            <p id="assistant-desc" class="pff-assistant-desc">Fill vendor, delivery and line-item details.</p>
+                        </div>
+                    </div>
+
+                    <div class="pff-progress" id="progress-card">
+                        <div class="pff-progress-top">
+                            <span class="pff-progress-label">Form completion</span>
+                            <span class="pff-progress-count" id="progress-count">0 / 0 required</span>
+                        </div>
+                        <div class="pff-progress-track" role="progressbar" aria-label="Form completion" aria-valuemin="0"
+                            aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+                            <span id="progress-fill"></span>
+                        </div>
+                        <div class="pff-progress-sub">
+                            <span id="progress-text">Loading the form…</span>
+                            <span class="pff-progress-issues" id="progress-issues" hidden></span>
+                        </div>
+                    </div>
+
+                    <div class="pff-issues" id="issues-panel" hidden>
+                        <div class="pff-issues-head">
+                            <strong id="issues-title">Fix these before exporting</strong>
+                            <button type="button" class="pff-link-btn" id="issues-close" aria-label="Hide issues">Hide</button>
+                        </div>
+                        <ul id="issues-list"></ul>
+                    </div>
+
+                    <div class="pff-sections" id="assistant-body">
+                        <div class="pff-skeleton" aria-hidden="true">
+                            <span></span><span></span><span></span><span></span><span></span>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- Signature modal -->
+    <div class="pff-modal" id="sig-modal" hidden>
+        <div class="pff-modal-backdrop" data-sig-cancel></div>
+        <div class="pff-modal-card" role="dialog" aria-modal="true" aria-labelledby="sig-modal-title">
+            <header class="pff-modal-head">
+                <div>
+                    <span class="pff-modal-eyebrow" id="sig-modal-eyebrow">Signature</span>
+                    <h2 id="sig-modal-title">Add signature</h2>
+                </div>
+                <button type="button" class="pff-icon-btn" id="sig-close" aria-label="Close signature dialog">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" />
+                    </svg>
+                </button>
+            </header>
+            <div class="pff-sig-tabs" role="tablist" aria-label="Signature method">
+                <button type="button" class="pff-sig-tab is-active" data-sig-tab="draw" role="tab"
+                    aria-selected="true">Draw</button>
+                <button type="button" class="pff-sig-tab" data-sig-tab="type" role="tab"
+                    aria-selected="false">Type</button>
+            </div>
+            <div class="pff-sig-pane" id="sig-pane-draw">
+                <div class="pff-pad-wrap">
+                    <canvas id="sig-pad" aria-label="Signature drawing pad"></canvas>
+                    <span class="pff-pad-hint" id="sig-pad-hint">Sign here with mouse, touch or stylus</span>
+                    <span class="pff-pad-line" aria-hidden="true"></span>
+                </div>
+                <div class="pff-pad-tools">
+                    <div class="pff-ink-swatches" role="group" aria-label="Ink color">
+                        <button type="button" class="pff-ink is-active" data-ink="#12243a" aria-label="Dark navy ink"
+                            title="Dark navy"></button>
+                        <button type="button" class="pff-ink" data-ink="#1a4b8f" aria-label="Blue ink"
+                            title="Blue"></button>
+                        <button type="button" class="pff-ink" data-ink="#111111" aria-label="Black ink"
+                            title="Black"></button>
+                    </div>
+                    <div class="pff-pad-actions">
+                        <button type="button" class="pff-btn pff-btn-secondary pff-btn-small" id="sig-undo"
+                            disabled>Undo</button>
+                        <button type="button" class="pff-btn pff-btn-secondary pff-btn-small" id="sig-clear"
+                            disabled>Clear</button>
+                    </div>
+                </div>
+            </div>
+            <div class="pff-sig-pane" id="sig-pane-type" hidden>
+                <label class="pff-type-label" for="sig-type-input">Name to sign</label>
+                <input type="text" id="sig-type-input" class="pff-input" placeholder="Type your name" autocomplete="off">
+                <div class="pff-type-fonts" role="radiogroup" aria-label="Signature style">
+                    <label class="pff-type-font"><input type="radio" name="sig-font" value="script" checked><span
+                            class="pff-type-sample is-script">Alex Morgan</span></label>
+                    <label class="pff-type-font"><input type="radio" name="sig-font" value="serif"><span
+                            class="pff-type-sample is-serif">Alex Morgan</span></label>
+                    <label class="pff-type-font"><input type="radio" name="sig-font" value="sans"><span
+                            class="pff-type-sample is-sans">Alex Morgan</span></label>
+                </div>
+                <div class="pff-type-preview">
+                    <canvas id="sig-type-canvas" aria-label="Typed signature preview"></canvas>
+                </div>
+            </div>
+            <footer class="pff-modal-foot">
+                <span class="pff-modal-note">Visual signature only — not a certificate-based digital signature.</span>
+                <div class="pff-modal-actions">
+                    <button type="button" class="pff-btn pff-btn-secondary" id="sig-cancel">Cancel</button>
+                    <button type="button" class="pff-btn pff-btn-primary" id="sig-apply" disabled>Apply signature</button>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <div class="pff-toasts" id="toasts" role="status" aria-live="polite"></div>
+
+    <script type="module" src="app.js?v=20261218a"></script>
+</body>
+
+</html>
