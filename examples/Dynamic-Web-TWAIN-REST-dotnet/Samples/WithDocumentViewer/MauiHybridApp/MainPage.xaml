@@ -1,0 +1,27 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiHybridWebViewApp.MainPage">
+
+    <Grid RowDefinitions="Auto,*"
+          ColumnDefinitions="*"
+          Padding="12">
+
+        <HorizontalStackLayout Grid.Row="0"
+                               Spacing="12">
+            <Label Text="Select Source:"
+           VerticalOptions="Center"
+           FontSize="14"/>
+
+            <Picker x:Name="cbxSources"
+            Title=""
+            WidthRequest="200"
+            VerticalOptions="Center"/>
+            <Button Text="ScanToView" Clicked="btnScanToView_Click"/>
+            <Button Text="SaveAsPdf" Clicked="btnSaveAsPdf_Click"/>
+        </HorizontalStackLayout>
+
+         <HybridWebView x:Name="webView" Grid.Row="1" />
+    </Grid>
+
+</ContentPage>
