@@ -60,6 +60,7 @@ declare class BaseBrowseViewer implements IBrowseViewer {
 	updateStyle(name: "pageNumberStyle", style: PageNumberStyle): boolean;
 	updateStyle(name: "checkboxStyle", style: CheckboxStyle): boolean;
 	updateStyle(name: "currentPageStyle", style: BaseStyle): boolean;
+	updateStyle(name: "placeholderStyle", style: BaseStyle): boolean;
 	getSelectedPageIndices(): number[];
 	selectAllPages(): string[];
 	selectPages(indices: number[]): string[];
@@ -203,6 +204,16 @@ declare class Ellipse extends BaseAnnotation<EllipseAnnotationOptions> {
 	constructor(core: any, options?: EllipseAnnotationOptions);
 	get type(): "ellipse";
 }
+declare class FormManager {
+	#private;
+	constructor(core: any);
+	getFields(docUid: string): FormField[];
+	getFieldByUid(fieldUid: string): FormField | null;
+	setFieldProps(fieldUid: string, props: EditableFieldProps): boolean;
+	on<K extends keyof FormManagerEventMap>(eventName: K, listener: (event: FormManagerEventMap[K]) => any): void;
+	off<K extends keyof FormManagerEventMap>(eventName: K, listener?: (event: FormManagerEventMap[K]) => any): void;
+	dispose(): void;
+}
 declare class Highlight extends BaseAnnotation<HighlightAnnotationOptions> {
 	constructor(core: any, options?: HighlightAnnotationOptions);
 	get type(): "highlight";
@@ -327,14 +338,8 @@ declare class ViewerCommon {
 	off(viewer: Viewer, apiName: string, eventName: string, listener?: (event: any) => any): void;
 	destroy(viewer: Viewer): void;
 }
-declare const AnnotationPlugin: {
-	install(ddv: any): boolean;
-	uninstall(ddv: any): void;
-};
-declare const CameraPlugin: {
-	install(ddv: any): boolean;
-	uninstall(ddv: any): void;
-};
+declare const AnnotationPlugin: DDVPlugin;
+declare const CameraPlugin: DDVPlugin;
 declare const DDVBase: {
 	ddvCore: any;
 	/** The document manager object */
@@ -342,13 +347,20 @@ declare const DDVBase: {
 	/** The configuration object */
 	Core: Core;
 	Elements: typeof Elements;
-	/** The constructor of the DocumentDetect class. */
+	/**
+	 * The constructor of the DocumentDetect class.
+	 * @deprecated Document detection is only used by CaptureViewer,
+	 * which will be removed in a future version.
+	 */
 	DocumentDetect: typeof DocumentDetect;
 	/** The constructor of the ImageFilter class. */
 	ImageFilter: typeof ImageFilter;
 	/** The constructor of the BrowseViewer class. */
 	BrowseViewer: typeof BrowseViewer;
-	/** The constructor of the CaptureViewer class. */
+	/**
+	 * The constructor of the CaptureViewer class.
+	 * @deprecated Capture functionality will be removed in a future version.
+	 */
 	CaptureViewer: typeof CaptureViewer;
 	/** The constructor of the CustomViewer class. */
 	/** The constructor of the EditViewer class. */
@@ -359,6 +371,8 @@ declare const DDVBase: {
 	clearLastError(): void;
 	use(plugin: DDVPlugin): boolean;
 	Experiments: {
+		/** Uninstalls a plugin and its installed dependents. */
+		unuse(plugin: DDVPlugin): boolean;
 		get(name: string, params?: any): any;
 		set(name: string, value: any): any;
 	};
@@ -366,6 +380,8 @@ declare const DDVBase: {
 	getDefaultUiConfig(viewerType: ViewerType): UiConfig | null;
 	/**
 	 * Set a processing handler to the DDV system.
+	 * @deprecated The `documentBoundariesDetect` handler is only used by CaptureViewer,
+	 * which will be removed in a future version.
 	 */
 	setProcessingHandler<K extends keyof ProcessingHandlerMap>(type: K, handler: ProcessingHandlerMap[K]): void;
 	/**
@@ -381,7 +397,7 @@ declare const DDVBase: {
 	 * @param listener - The listener function.
 	 * @template K - The type of the event name.
 	 */
-	on<J extends keyof InfoDetailsMap, K extends keyof DDVEventMap<J>>(eventName: K, listener: (event: DDVEventMap<J>[K]) => any): void;
+	on<J extends keyof InfoDetailsMap, K_1 extends keyof DDVEventMap<J>>(eventName: K_1, listener: (event: DDVEventMap<J>[K_1]) => any): void;
 	/**
 	 * Unregister an event listener from the DDV system.
 	 * @param eventName - The name of the event.
@@ -389,10 +405,14 @@ declare const DDVBase: {
 	 * If listener is not provided, all listeners of the event will be removed.
 	 * @template K - The type of the event name.
 	 */
-	off<J extends keyof InfoDetailsMap, K extends keyof DDVEventMap<J>>(eventName: K, listener?: (event: DDVEventMap<J>[K]) => any): void;
+	off<J_1 extends keyof InfoDetailsMap, K_2 extends keyof DDVEventMap<J_1>>(eventName: K_2, listener?: (event: DDVEventMap<J_1>[K_2]) => any): void;
 	/** Enums */
 	EnumImageDataType: typeof EnumImageDataType;
 	EnumConvertMode: typeof EnumConvertMode;
+	/**
+	 * @deprecated Document detection is only used by CaptureViewer,
+	 * which will be removed in a future version.
+	 */
 	EnumDocumentDetectionStatus: typeof EnumDocumentDetectionStatus;
 	EnumImageFilterType: typeof EnumImageFilterType;
 	EnumPDFCompressionType: typeof EnumPDFCompressionType;
@@ -400,14 +420,12 @@ declare const DDVBase: {
 	EnumTIFFCompressionType: typeof EnumTIFFCompressionType;
 	EnumAnnotationRenderMode: typeof EnumAnnotationRenderMode;
 };
-declare const ImagePdfParserPlugin: {
-	install(): boolean;
-	uninstall(): void;
-};
+declare const FormPlugin: DDVPlugin;
+declare const ImagePdfParserPlugin: DDVPlugin;
 declare const Version: string;
 declare enum EnumAnnotationRenderMode {
-	NO_ANNOTATIONS = "noAnnotations",// default, means that the annotations in the PDF file will not be loaded
-	RENDER_ANNOTATIONS = "renderAnnotations",// means that the annotations in the PDF file will be rendered
+	NO_ANNOTATIONS = "noAnnotations",
+	RENDER_ANNOTATIONS = "renderAnnotations",
 	LOAD_ANNOTATIONS = "loadAnnotations"
 }
 declare enum EnumImageFilterTypeInternal {
@@ -458,8 +476,8 @@ declare enum ImageType {
 	IT_ALL = 5
 }
 declare enum ReturnedDataType {
-	RT_AUTO = -1,// blob
-	RT_BINARY = 1,// arraybuffer
+	RT_AUTO = -1,
+	RT_BINARY = 1,
 	RT_BASE64 = 2
 }
 export declare class BrowseViewer extends BaseBrowseViewer {
@@ -500,6 +518,9 @@ export declare class BrowseViewer extends BaseBrowseViewer {
 	saveOperations(): boolean;
 	destroy(): void;
 }
+/**
+ * @deprecated Capture functionality will be removed in a future version.
+ */
 export declare class CaptureViewer {
 	#private;
 	uid: string;
@@ -653,6 +674,8 @@ export declare class EditViewer {
 	searchFullText(text: string, options?: SearchTextOptions): Promise<boolean>;
 	getVisiblePagesInfo(): PageVisualInfo[];
 	getAnnotationDrawingStyle(): AnnotationDrawingStyleConfig;
+	getFieldElements(fieldUid: string): FieldElement[];
+	goToField(fieldUid: string, options?: GoToFieldOptions): boolean;
 }
 export declare class PerspectiveViewer {
 	#private;
@@ -749,7 +772,16 @@ export declare const enum AnnotationParserTypeEnum {
 	STRIKEOUT = "strikeout",
 	INCOMPLETE = "incomplete",
 	UNKNOWN = "unknown",
-	REDACTION = "redaction"
+	REDACTION = "redaction",
+	TEXT_WIDGET = "textWidget",
+	FILE_WIDGET = "fileWidget",
+	RICH_TEXT_WIDGET = "richTextWidget",
+	RADIO_WIDGET = "radioWidget",
+	CHECKBOX_WIDGET = "checkboxWidget",
+	COMBOBOX_WIDGET = "comboboxWidget",
+	LISTBOX_WIDGET = "listboxWidget",
+	SIGN_WIDGET = "signWidget",
+	BUTTON_WIDGET = "pushButtonWidget"
 }
 export declare const enum DisplayModeEnum {
 	SINGLE = "single",
@@ -791,13 +823,18 @@ export declare const enum ToolModeEnum {
 	ZOOM_OUT = "zoomOut",
 	ANNOTATION = "annotation",
 	TEXT_SELECTION = "textSelection",
-	REDACTION = "redaction"
+	REDACTION = "redaction",
+	FORM_FILLING = "formFilling"
 }
 export declare enum EnumConvertMode {
 	CM_RENDERALL = "cm/renderall",
 	CM_IMAGEONLY = "cm/imageonly",
 	CM_AUTO = "cm/auto"
 }
+/**
+ * @deprecated Document detection is only used by CaptureViewer,
+ * which will be removed in a future version.
+ */
 export declare enum EnumDocumentDetectionStatus {
 	GOOD = "Good",
 	AUTO_CAPTURE = "AutoCaptured",
@@ -922,6 +959,8 @@ export interface AnnotationRawData {
 	state?: string;
 	statemodel?: string;
 	customData?: any;
+	formField?: FormFieldDTO;
+	formWidget?: PdfFormWidgetRaw;
 	defaultAppearanceData?: {
 		fontColor?: number[];
 		fontName?: string;
@@ -932,6 +971,7 @@ export interface AnnotationRawData {
 	replies?: AnnotationRawData[];
 	markedStates: AnnotationRawData[];
 	reviewStates: AnnotationRawData[];
+	index: number;
 	oriIndex: number;
 	modified: boolean;
 	/** The appearance when mouse is down on the annotation. */
@@ -946,6 +986,22 @@ export interface AnnotationRawData {
 	/** Whether the text should be repeated. 0 = no repeat, 1 = repeat. */
 	repeat?: boolean;
 	redactRanges?: RedactRange[];
+	appearanceState?: string;
+	onStateName?: string;
+	alternateName?: string;
+	appearanceCharacteristics?: {
+		backgroundColor?: [
+			number,
+			number,
+			number
+		];
+		borderColor?: [
+			number,
+			number,
+			number
+		];
+		rotation?: number;
+	};
 }
 export interface AnnotationSelectionStyle {
 	border?: string;
@@ -957,6 +1013,8 @@ export interface AnnotationSelectionStyle {
 	ctrlBackground?: string;
 }
 export interface AnnotationStyle {
+	/** Rule for filling annotation paths; defaults to nonzero. */
+	fillRule?: CanvasFillRule;
 	x?: number;
 	y?: number;
 	borderWidth?: number;
@@ -980,14 +1038,21 @@ export interface AnnotationStyle {
 	fontWeight?: string;
 	textBaseline?: string;
 	img?: HTMLImageElement;
-	startPoint?: Point2Init;
-	endPoint?: Point2Init;
+	startPoint?: Point;
+	endPoint?: Point;
 	lineEnding?: string[];
-	points?: Point2Init[];
+	points?: Point[];
 	textContents?: FreeTextContent[];
-	segments?: Point2Init[][];
+	segments?: Point[][];
 	imageData?: string | Blob;
 	stampConfig?: any[];
+	/** Untransformed PDF appearance bounds in the same coordinates as stampConfig. */
+	stampBounds?: {
+		left: number;
+		top: number;
+		width: number;
+		height: number;
+	};
 	stampPoints?: StampPointInit[];
 	annotationRaw?: any;
 	iconName?: string;
@@ -1007,6 +1072,18 @@ export interface AnnotationStyle {
 	};
 	outlineColor?: string;
 	appearanceFillColor?: string;
+	/** DOM control rectangle when the widget appearance is drawn on the canvas. */
+	widgetRect?: {
+		x: number;
+		y: number;
+		width: number;
+		height: number;
+	};
+	/** Border and rotation read from the PDF widget's BS and MK entries, for DOM controls. */
+	widgetAppearance?: WidgetAppearance;
+	appearanceState?: string;
+	onStateName?: string;
+	alternateName?: string;
 }
 export interface AnnotationToolbarButton {
 	id?: string;
@@ -1019,8 +1096,9 @@ export interface AnnotationToolbarButton {
 export interface AnnotationTransform {
 	scale?: Vector2Init;
 	angle?: number;
-	position?: Point2Init;
+	position?: Point;
 }
+/** Newly added public annotations, excluding internal PDF form widgets. */
 export interface AnnotationsAddedEvent {
 	annotationUids: string[];
 }
@@ -1166,6 +1244,11 @@ export interface CanvasStyle {
 	background?: string;
 	cursor?: Cursor;
 }
+export interface CapabilityRegistry {
+	provide<T>(key: string, capability: T): DisposableHandle;
+	get<T>(key: string): T | undefined;
+	has(key: string): boolean;
+}
 export interface CaptureViewerConfig {
 	canvasStyle?: CanvasStyle;
 	quadSelectionStyle?: QuadSelectionStyle;
@@ -1212,6 +1295,17 @@ export interface CheckboxStyle {
 	checkMarkColor?: string;
 	checkMarkLineWidth?: string;
 }
+export interface Command {
+	readonly id: string;
+	execute(): void | Promise<void>;
+	undo?(): void | Promise<void>;
+}
+export interface CommandBus {
+	execute(command: Command): Promise<void>;
+	undo(): Promise<boolean>;
+	redo(): Promise<boolean>;
+	clear(): void;
+}
 export interface ConfigResult {
 	licenseInfo: LicenseInfo;
 	deviceUuid?: string;
@@ -1231,17 +1325,25 @@ export interface DDVEventMap<J extends keyof InfoDetailsMap> {
 	"verbose": DDVError;
 	"info": InfoObject<J>;
 }
-export interface DDVPlugin {
-	install?(ddv: any): boolean;
-	uninstall?(ddv: any): void;
+export interface DDVPlugin<Options = unknown> {
+	readonly id: string;
+	readonly version?: string;
+	readonly requires?: readonly string[];
+	readonly provides?: readonly string[];
+	install(context: PluginContext, options?: Options): DisposableHandle;
 }
 export interface DDVPluginExtensions {
 	AnnotationPlugin?: typeof AnnotationPlugin;
 	annotationManager?: AnnotationManager;
+	formManager?: FormManager;
 	EnumStampIcon?: typeof EnumStampIcon;
 	EnumLineEnding?: typeof EnumLineEnding;
+	/**
+	 * @deprecated Camera capture functionality will be removed in a future version.
+	 */
 	CameraPlugin?: typeof CameraPlugin;
 	ImagePdfParserPlugin?: typeof ImagePdfParserPlugin;
+	FormPlugin?: typeof FormPlugin;
 }
 export interface DDVVersionInfo {
 	viewer?: typeof Version;
@@ -1280,6 +1382,9 @@ export interface DisplayTextConfig extends IconComponent {
 	RedactPages_Specific?: string;
 	RedactPages_Ok?: string;
 	RedactPages_Cancel?: string;
+}
+export interface DisposableHandle {
+	dispose(): void;
 }
 export interface DocumentDetectConfidence {
 	angleConfidence: number;
@@ -1371,6 +1476,14 @@ export interface EditViewerEventMap {
 	"paginationChanged": IPaginationChangedEvent;
 	"undoRedoStateChanged": IUndoRedoStateChangedEvent;
 	"annotationDrawingStyleChanged": IAnnotationDrawingStyleChangedEvent<AnnotationDrawingStyleConfig>;
+	"formWidgetClicked": IFormWidgetClickedEvent;
+}
+export interface EditableFieldProps {
+	value?: string | string[] | null;
+	alternateName?: string;
+	readonly?: boolean;
+	required?: boolean;
+	visible?: boolean;
 }
 export interface EllipseAnnotationOptions extends BaseAnnotationOptions {
 	x?: number;
@@ -1379,6 +1492,14 @@ export interface EllipseAnnotationOptions extends BaseAnnotationOptions {
 	height?: number;
 }
 export interface EllipseStyle extends RectangleStyle {
+}
+export interface EventBus {
+	on<T>(event: string, handler: (payload: T) => void): DisposableHandle;
+	emit<T>(event: string, payload: T): void;
+}
+export interface FieldElement {
+	container: HTMLElement;
+	content: HTMLElement;
 }
 export interface FileParserConstructor {
 	new (): IFileParser;
@@ -1400,6 +1521,41 @@ export interface Flags {
 	noRotate?: boolean;
 	noMove?: boolean;
 }
+export interface FormFieldBase {
+	uid: string;
+	docUid?: string;
+	alternateName: string;
+	name?: string;
+	widgets: FormWidget[];
+	readonly?: boolean;
+	visible?: boolean;
+	required?: boolean;
+	extendedFieldData?: any;
+}
+export interface FormFieldDTO {
+	/** Original WASM field payload. */
+	raw: PdfFormFieldRaw;
+	/** Form model identifier assigned to this logical field. */
+	uid: string;
+	/** Form model identifiers assigned to this field's visual widgets. */
+	widgetUids: string[];
+}
+export interface FormFieldModifiedEvent {
+	fieldUid: string;
+	newFieldProps: EditableFieldProps;
+	oldFieldProps: EditableFieldProps;
+}
+export interface FormFieldOption {
+	value: string;
+	label: string;
+}
+export interface FormManagerEventMap {
+	formFieldModified: FormFieldModifiedEvent;
+}
+export interface FormWidget {
+	uid: string;
+	pageUid?: string;
+}
 export interface FreeTextContent {
 	content?: string;
 	color?: string;
@@ -1409,6 +1565,10 @@ export interface FreeTextContent {
 	fontStyle?: string;
 	fontWeight?: string;
 	fontSize?: string | number;
+}
+export interface GoToFieldOptions {
+	/** The UID of the field widget to navigate to. Defaults to the first widget. */
+	widgetUid?: string;
 }
 export interface HighlightAnnotationOptions extends TextAssistAnnotationOptions {
 	background?: string;
@@ -1495,6 +1655,7 @@ export interface IDocument {
 	get pages(): string[];
 	get creationDate(): string;
 	get author(): string;
+	/** Rejects if the document is deleted before loading finishes. */
 	loadSource(sources: Source | PdfSource | (Source | PdfSource)[], index?: number): Promise<string[]>;
 	loadSource(fileData: Blob | Blob[], index?: number): Promise<string[]>;
 	loadSource(sources: any, loadSourceOptions?: LoadSourceOptions | number): Promise<string[]>;
@@ -1533,7 +1694,7 @@ export interface IFileParser {
 	once: boolean;
 	initParser(source: Blob, parserOptions?: ParserOptions): void;
 	getPageCount(): Promise<number>;
-	parseAnnotations(indices: number[], parsedPages: ParsedPage[]): Promise<ParsedAnnotationPage[]>;
+	parseAnnotations(indices: number[], parsedPages: ParsedPage[], formFields?: FormFieldDTO[]): Promise<ParsedAnnotationPage[]>;
 	parse(indices?: number[]): Promise<ParsedPage[]>;
 	getPage(index?: number): Promise<ParsedPage>;
 	renderPage?: (config: {
@@ -1545,12 +1706,20 @@ export interface IFileParser {
 	}, task: RenderPageTask) => Promise<PdfRenderPageRawData>;
 	cancelRenderPage?: (task: RenderPageTask) => void;
 	getPageTexts(indices: number[]): Promise<ParsedPageTexts[]>;
+	getFormFields?: () => Promise<PdfFormFieldRaw[]>;
+	hasFormFields?: () => Promise<boolean>;
 	cancelGetPage(index?: number): void;
 	destroy(): void;
 }
 export interface IFitModeChangedEvent {
 	oldFitMode: FitModeEnum;
 	newFitMode: FitModeEnum;
+}
+export interface IFormWidgetClickedEvent {
+	fieldUid: string;
+	widgetUid: string;
+	el: HTMLElement;
+	style: WidgetStyle;
 }
 export interface IImageFilter {
 	querySupported(): ImageFilterItem[];
@@ -1746,7 +1915,7 @@ export interface InfoObject<K extends keyof InfoDetailsMap> {
 export interface InitInfo {
 }
 export interface InkAnnotationOptions extends Omit<BaseAnnotationOptions, "background" | "lineDash"> {
-	points?: Point2Init[][];
+	points?: Point[][];
 }
 export interface InkStyle extends BaseAnnotationStyle {
 	borderWidth?: number;
@@ -1776,8 +1945,8 @@ export interface LicenseInfo {
 	trial: number;
 }
 export interface LineAnnotationOptions extends Omit<BaseAnnotationOptions, "rotation"> {
-	startPoint?: Point2Init;
-	endPoint?: Point2Init;
+	startPoint?: Point;
+	endPoint?: Point;
 	lineEnding?: LineEnding;
 }
 export interface LineEnding {
@@ -1854,6 +2023,23 @@ export interface PageNumberStyle {
 	color?: string;
 	fontSize?: string;
 	fontFamily?: string;
+}
+export interface PageTextCharacter {
+	uid: string;
+	oriLineUid: string;
+	visibleIndex: number;
+	indexInMergeLine: number;
+	unicode: number;
+	charBox: Rect;
+	oriIndex?: number;
+	indexWithWrap?: number;
+	indexWithoutWrap?: number;
+	indexInSearch?: number;
+	objId?: string;
+}
+export interface PageTextContent {
+	charInfos: PageTextCharacter[];
+	index: number;
 }
 export interface PageVisualInfo {
 	pageUid: string;
@@ -1958,6 +2144,7 @@ export interface ParsedPagePdfOptions {
 	renderOptions: {
 		renderAnnotations: EnumAnnotationRenderMode;
 		renderGrayscale: boolean;
+		resolution: number;
 	};
 	rotation: number;
 	mediaBox: Rect;
@@ -1966,29 +2153,56 @@ export interface ParsedPagePdfOptions {
 	parsedAnnotCount: number;
 	pageContentType?: string;
 }
-export interface ParsedPageTexts {
-	charInfos: ParsedTextChar[];
-	index: number;
-}
-export interface ParsedTextChar {
-	uid: string;
-	oriLineUid: string;
-	visibleIndex: number;
-	indexInMergeLine: number;
-	unicode: number;
-	charBox: Rect;
-	/** The char index in the page texts */
-	oriIndex?: number;
-	/** It will be edited when cropping page. */
-	indexWithWrap?: number;
-	/** It will be edited when cropping page. */
-	indexWithoutWrap?: number;
-	indexInSearch?: number;
-	objId?: string;
-}
 export interface ParserOptions {
 	pageWidth?: number;
 	pageHeight?: number;
+}
+export interface PdfFormActionRaw {
+	type?: string;
+	javaScript?: string;
+	javascript?: string;
+	script?: string;
+	[key: string]: unknown;
+}
+/** Raw AcroForm payload shared by parser, form service, and public form events. */
+export interface PdfFormFieldRaw {
+	uid: string;
+	fileUid?: string;
+	name?: string;
+	alternateName?: string;
+	type?: string;
+	modified?: boolean;
+	value?: PdfFieldValue;
+	defaultValue?: PdfFieldValue;
+	readonly?: boolean;
+	visible?: boolean;
+	required?: boolean;
+	noExport?: boolean;
+	isUnison?: boolean;
+	topIndex?: number;
+	multiSelect?: boolean;
+	q?: number;
+	defaultAppearance?: string;
+	defaultAppearanceData?: Record<string, unknown>;
+	options?: {
+		exportValue: string;
+		displayValue: string;
+		selected?: boolean;
+	}[];
+	additionalAction?: Record<string, PdfFormActionRaw>;
+	widgets?: PdfFormWidgetRaw[];
+	kids?: PdfFormFieldRaw[];
+	removeUponSaving?: boolean;
+	[key: string]: unknown;
+}
+export interface PdfFormWidgetRaw {
+	annotIndex?: number;
+	pageIndex?: number;
+	onStateName?: string;
+	alternateName?: string;
+	rect?: number[];
+	bounds?: number[];
+	[key: string]: unknown;
 }
 export interface PdfPageInfo {
 	curImageBitDepth: number;
@@ -2069,17 +2283,23 @@ export interface PlayCallbackInfo {
 	width: number;
 	height: number;
 }
-export interface Point2Init {
+export interface PluginContext {
+	readonly events: EventBus;
+	readonly services: ServiceRegistry;
+	readonly capabilities: CapabilityRegistry;
+	readonly commands: CommandBus;
+}
+export interface Point {
 	x: number;
 	y: number;
 }
 export interface PolygonAnnotationOptions extends Omit<BaseAnnotationOptions, "rotation"> {
-	points?: Point2Init[];
+	points?: Point[];
 }
 export interface PolygonStyle extends RectangleStyle {
 }
 export interface PolylineAnnotationOptions extends Omit<BaseAnnotationOptions, "rotation"> {
-	points?: Point2Init[];
+	points?: Point[];
 	lineEnding?: LineEnding;
 }
 export interface PolylineStyle extends RectangleStyle {
@@ -2107,6 +2327,10 @@ export interface ProcessOutputOptions {
 	returnType?: ReturnedDataType;
 }
 export interface ProcessingHandlerMap {
+	/**
+	 * @deprecated Document boundary detection is only used by CaptureViewer,
+	 * which will be removed in a future version.
+	 */
 	"documentBoundariesDetect": IDocumentDetect;
 	"imageFilter": IImageFilter;
 }
@@ -2316,6 +2540,11 @@ export interface SearchTextOptions {
 	caseSensitive?: boolean;
 	wholeWord?: boolean;
 }
+export interface ServiceRegistry {
+	set<T>(key: string, service: T): DisposableHandle;
+	get<T>(key: string): T | undefined;
+	has(key: string): boolean;
+}
 export interface Source {
 	fileData: Blob;
 }
@@ -2480,6 +2709,23 @@ export interface VideoDeviceInfo {
 	deviceId: string;
 	label: string;
 }
+export interface WidgetAppearance {
+	/** CSS color of the widget background (MK/BG). */
+	backgroundColor?: string;
+	/** CSS color of the border (MK/BC). Only set when a border is drawn. */
+	borderColor?: string;
+	/** Border width in display pixels. Only set when a border is drawn. */
+	borderWidth?: number;
+	borderStyle?: WidgetBorderStyle;
+	/** Counter-clockwise rotation of the widget content: 90, 180 or 270 (MK/R). */
+	rotation?: number;
+}
+export interface WidgetStyle {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+}
 export interface ZoomOrigin {
 	x: "start" | "center" | "end";
 	y: "start" | "center" | "end";
@@ -2512,11 +2758,31 @@ export type DDVInstance = typeof DDV;
 export type DisplayMode = "single" | "continuous";
 export type ExceptionType = "fail" | "ignore";
 export type FitMode = "width" | "height" | "window" | "actualSize";
+export type FormField = FormFieldBase & ({
+	type: "checkbox" | "radio";
+	value?: string | null;
+	options: string[];
+} | {
+	type: "combobox";
+	value?: string | null;
+	options: FormFieldOption[];
+} | {
+	type: "listbox";
+	value?: string | string[] | null;
+	options: FormFieldOption[];
+} | {
+	type: "text" | "file" | "richText" | "button" | "signature" | "unknown";
+	value?: string | null;
+	options?: never;
+});
+export type FormFieldValue = string | number | boolean | null | string[];
 export type FreeTextAlign = "left" | "right" | "center" | "justify";
 export type ITextSearchTriggeredEvent = ITextSearchedInfo[];
 export type ITextSelectedEvent = ITextSelectedInfo[];
 export type InfoStatus = "Pending" | "InProgress" | "Completed" | "Failed" | "Canceled";
 export type OuterAnnotation = Rectangle | Ellipse | Ink | Line | Polygon | Polyline | Stamp | TextBox | TextTypewriter | Redaction | Highlight | Underline | Strikeout;
+export type ParsedPageTexts = PageTextContent;
+export type PdfFieldValue = FormFieldValue;
 export type Quad = [
 	[
 		number,
@@ -2543,5 +2809,35 @@ export type SelectedAnnotation = {
 export type ToolMode = "pan" | "crop" | "annotation" | "textSelection" | "redaction";
 export type Viewer = any;
 export type ViewerType = "editViewer" | "perspectiveViewer" | "captureViewer" | "browseViewer";
+export type WidgetBorderStyle = "solid" | "dashed" | "beveled" | "inset" | "underline";
+type EllipseInstance = Ellipse;
+type HighlightInstance = Highlight;
+type InkInstance = Ink;
+type LineInstance = Line;
+type PolygonInstance = Polygon;
+type PolylineInstance = Polyline;
+type RectangleInstance = Rectangle;
+type RedactionInstance = Redaction;
+type StampInstance = Stamp;
+type StrikeoutInstance = Strikeout;
+type TextBoxInstance = TextBox;
+type TextTypewriterInstance = TextTypewriter;
+type UnderlineInstance = Underline;
+
+export {
+	EllipseInstance as Ellipse,
+	HighlightInstance as Highlight,
+	InkInstance as Ink,
+	LineInstance as Line,
+	PolygonInstance as Polygon,
+	PolylineInstance as Polyline,
+	RectangleInstance as Rectangle,
+	RedactionInstance as Redaction,
+	StampInstance as Stamp,
+	StrikeoutInstance as Strikeout,
+	TextBoxInstance as TextBox,
+	TextTypewriterInstance as TextTypewriter,
+	UnderlineInstance as Underline,
+};
 
 export {};

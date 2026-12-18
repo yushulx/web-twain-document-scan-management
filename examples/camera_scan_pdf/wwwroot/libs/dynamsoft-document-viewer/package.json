@@ -1,6 +1,6 @@
 {
     "name": "dynamsoft-document-viewer",
-    "version": "5.0.1",
+    "version": "5.1.0",
     "author": {
         "name": "Dynamsoft",
         "url": "https://www.dynamsoft.com"
@@ -56,6 +56,11 @@
             "types": "./dist/plugins/ddv-plugin-camera.es.d.ts",
             "import": "./dist/plugins/ddv-plugin-camera.es.js",
             "default": "./dist/plugins/ddv-plugin-camera.es.js"
+        },
+        "./form": {
+            "types": "./dist/plugins/ddv-plugin-form.es.d.ts",
+            "import": "./dist/plugins/ddv-plugin-form.es.js",
+            "default": "./dist/plugins/ddv-plugin-form.es.js"
         },
         "./imagePdf": {
             "types": "./dist/plugins/ddv-plugin-image-pdf.es.d.ts",

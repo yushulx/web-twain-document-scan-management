@@ -81,7 +81,7 @@ class MyDesktopViewer extends MyViewer {
     editViewer = null;
     constructor(options) {
         super();
-        let newUiConfig = Dynamsoft.DDV.getDefaultUiConfig("editViewer", { includeAnnotationSet: true });
+        let newUiConfig = Dynamsoft.DDV.getDefaultUiConfig("editViewer");
         if (options.uiConfig === 'desktop-default') {
             newUiConfig = {
                 type: Dynamsoft.DDV.Elements.Layout,

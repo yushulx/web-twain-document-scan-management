@@ -363,15 +363,15 @@
 
     async function loadDDV(){
       showProgress("Loading Dynamsoft Document Viewer...");
-      await loadLibrary("https://cdn.jsdelivr.net/npm/dynamsoft-document-viewer@5.0.1/dist/ddv.js","text/javascript");
-      await loadStyle("https://cdn.jsdelivr.net/npm/dynamsoft-document-viewer@5.0.1/dist/ddv.css");
+      await loadLibrary("https://cdn.jsdelivr.net/npm/dynamsoft-document-viewer@5.1.0/dist/ddv.js","text/javascript");
+      await loadStyle("https://cdn.jsdelivr.net/npm/dynamsoft-document-viewer@5.1.0/dist/ddv.css");
       await initDDV();
       hideProgress();
     }
 
     async function initDDV(){
       Dynamsoft.DDV.Core.license = license;
-      Dynamsoft.DDV.Core.engineResourcePath = "https://cdn.jsdelivr.net/npm/dynamsoft-document-viewer@5.0.1/dist/engine";// Lead to a folder containing the distributed WASM files
+      Dynamsoft.DDV.Core.engineResourcePath = "https://cdn.jsdelivr.net/npm/dynamsoft-document-viewer@5.1.0/dist/engine";// Lead to a folder containing the distributed WASM files
       await Dynamsoft.DDV.Core.init();
       const docManager = Dynamsoft.DDV.documentManager;
       doc = docManager.createDocument();

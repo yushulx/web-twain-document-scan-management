@@ -92,7 +92,7 @@ The production output is written to `dist/`.
 DDV's WASM engine is loaded from:
 
 ```text
-https://cdn.jsdelivr.net/npm/dynamsoft-document-viewer@5.0.1/dist/engine
+https://cdn.jsdelivr.net/npm/dynamsoft-document-viewer@5.1.0/dist/engine
 ```
 
 For offline or controlled deployments, copy `node_modules/dynamsoft-document-viewer/dist/engine` into your static assets and update `ENGINE_RESOURCE_PATH` in `src/main.ts`.

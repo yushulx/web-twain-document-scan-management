@@ -18,13 +18,13 @@
 
 ## Introduction
 
-[Dynamsoft Document Viewer (DDV)](https://www.dynamsoft.com/document-viewer/docs/introduction/index.html) is a browser-based JavaScript SDK designed for viewing and editing images and PDFs. It provides a wide range of functionalities, including PDF annotation, page manipulation, image quality enhancement, and document saving. To see it in action, please visit this [online demo](https://demo.dynamsoft.com/document-viewer/).
+[Dynamsoft Document Viewer (DDV)](https://www.dynamsoft.com/document-viewer/docs/introduction/index.html) is a browser-based JavaScript SDK designed for viewing and editing images and PDFs. It provides a wide range of functionalities, including PDF annotation, PDF form filling, page manipulation, image quality enhancement, and document saving. To see it in action, please visit this [online demo](https://demo.dynamsoft.com/document-viewer/).
 
 ### Security
 
 Dynamsoft Document Viewer does not rely on any external third-party JavaScript library. All processing, such as rendering and editing, is securely performed within the browser. This architecture eliminates the need for a server-side backend, ensuring security compliance and scalability.
 
-The SDK's redaction feature goes beyond visual masking - it permanently removes the underlying data from the document. This ensures that sensitive information (PII, classified text, financial data) cannot be recovered or leaked, making it ideal for industries with strict compliance requirements like legal, healthcare, and government.
+The SDK's [redaction](https://www.dynamsoft.com/document-viewer/docs/features/datamanagement/annotmanagement.html#redaction) feature goes beyond visual masking - it permanently removes the underlying data from the document. This ensures that sensitive information (PII, classified text, financial data) cannot be recovered or leaked, making it ideal for industries with strict compliance requirements like legal, healthcare, and government.
 
 ### Browser and Platform Compatibility
 
@@ -34,7 +34,18 @@ Dynamsoft Document Viewer is designed to work seamlessly across different browse
 
 Users can open, edit, and save PDFs, as well as images in various formats, such as JPEG, PNG, and TIFF.
 
-### Annotation Types
+### Data Management Concepts
+
+Dynamsoft Document Viewer organizes data using two main concepts: "document" and "page." A document can contain one or multiple pages, and each page must belong to a single document.
+
+- [Document Management](https://www.dynamsoft.com/document-viewer/docs/features/datamanagement/docmanagement.html)
+- [Page Management](https://www.dynamsoft.com/document-viewer/docs/features/datamanagement/pagemanagement.html)
+
+If you are using the default UI of DDV, data processing and management are handled internally.
+
+Dynamsoft Document Viewer also handles the data of PDF annotations and forms.
+
+#### Annotation Types
 
 Dynamsoft Document Viewer supports a variety of annotation types to enhance document interaction and collaboration. Users can add, edit, and delete annotations such as:
 
@@ -47,16 +58,9 @@ Dynamsoft Document Viewer supports a variety of annotation types to enhance docu
 - freehand drawing
 - redaction
 
-### Data Management Concepts
+#### PDF Form Filling
 
-Dynamsoft Document Viewer organizes data using two main concepts: "document" and "page". A document can contain one or multiple pages, and each page must belong to a single document.
-
-- Page: The smallest unit of data management, currently represented as an image. Each page has a unique pageUid.
-- Document: A collection of pages, each with a unique docUid. Documents collectively make up the entire data set.
-
-Managing data, therefore, involves managing documents and pages.
-
-If you are using the default UI of DDV, data processing and management are handled internally.
+Dynamsoft Document Viewer supports filling PDF forms. You can query form fields, update field values and other editable properties, and save the updated data back to the PDF. Form controls are rendered in the Edit Viewer, where users can fill them in. See [Form Management](https://www.dynamsoft.com/document-viewer/docs/features/datamanagement/form-management.html) for details.
 
 ### UI Customization
 
@@ -64,12 +68,13 @@ The SDK offers extensive customization options, enabling developers to tailor th
 
 ### Designed to Support Diverse Document Workflows
 
-Dynamsoft Document Viewer is built to support a wide range of document-centric workflows with its document viewing, editing, and scanning features. It has four built-in viewer types to suit different use cases:
+Dynamsoft Document Viewer is built to support a wide range of document-centric workflows with its document viewing, editing, and scanning features. It has several built-in viewer types to suit different use cases:
 
 * **Edit Viewer**: Enables viewing and editing of documents with annotation support.
-* **Capture Viewer**: Integrates camera controls for streamlined, continuous capture workflows.
 * **Perspective Viewer**: Allows document cropping with perspective transformation.
-* **Browse Viewer**: Suitable for previewing multi-page documents or navigating document collections.
+* **Browse Viewer**: Suitable for previewing and reordering multi-page documents.
+
+It is a great companion for other document scanning SDKs like [Dynamic Web TWAIN](https://www.dynamsoft.com/web-twain/overview/) and [Dynamsoft Mobile Document Scanner](https://www.dynamsoft.com/use-cases/mobile-document-scanner/).
 
 ## System Requirements
 
@@ -115,6 +120,7 @@ Complete code:
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dynamsoft-document-viewer@latest/dist/ddv.css">
     <script src="https://cdn.jsdelivr.net/npm/dynamsoft-document-viewer@latest/dist/ddv.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dynamsoft-document-viewer@latest/dist/plugins/ddv-plugin-annotation.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dynamsoft-document-viewer@latest/dist/plugins/ddv-plugin-form.js"></script>
 </head>
 <style>
     html,body {
@@ -142,8 +148,9 @@ Complete code:
         Dynamsoft.DDV.Core.engineResourcePath = "https://cdn.jsdelivr.net/npm/dynamsoft-document-viewer@latest/dist/engine";
         // Wasm files are loaded on demand by default. Uncomment to preload all.
         // Dynamsoft.DDV.Core.loadWasm();
-        // Load the annotation plugin.
+        // Load the annotation plugin and the form plugin.
         Dynamsoft.DDV.use(Dynamsoft.DDV.AnnotationPlugin);
+        Dynamsoft.DDV.use(Dynamsoft.DDV.FormPlugin);
         await Dynamsoft.DDV.Core.init();
         const editViewer = new Dynamsoft.DDV.EditViewer({
             container: "container",

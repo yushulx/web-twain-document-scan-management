@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script src="/dynamsoft-document-viewer@5.0.1/dist/ddv.js"></script>
-    <link rel="stylesheet" href="/dynamsoft-document-viewer@5.0.1/dist/ddv.css">
+    <script src="/dynamsoft-document-viewer@5.1.0/dist/ddv.js"></script>
+    <link rel="stylesheet" href="/dynamsoft-document-viewer@5.1.0/dist/ddv.css">
     <title>Image Filter</title>
     <style>
       .imageContainer {
@@ -83,7 +83,7 @@
 
       async function initDDV(){
         Dynamsoft.DDV.Core.license = "DLS2eyJvcmdhbml6YXRpb25JRCI6IjIwMDAwMSJ9"; // Public trial license which is valid for 24 hours
-        Dynamsoft.DDV.Core.engineResourcePath = "/dynamsoft-document-viewer@5.0.1/dist/engine";// Lead to a folder containing the distributed WASM files
+        Dynamsoft.DDV.Core.engineResourcePath = "/dynamsoft-document-viewer@5.1.0/dist/engine";// Lead to a folder containing the distributed WASM files
         await Dynamsoft.DDV.Core.loadWasm();
         await Dynamsoft.DDV.Core.init(); 
         let filterHandler = new ImageFilterHandler();

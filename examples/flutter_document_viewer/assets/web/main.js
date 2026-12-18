@@ -584,16 +584,12 @@ async function showViewer() {
     editViewer.on("popScanner", popScanner);
 
     // Load the dropdown menu
-    let button;
-    if (isMobile()) {
-        button = document.querySelector("#edit-viewer > div > div.ddv-layout.ddv-edit-viewer-footer-mobile > div.ddv-button.ddv-button.ddv-load-image")
-    }
-    else {
-        button = document.querySelector("#edit-viewer > div > div.ddv-layout.ddv-edit-viewer-header-desktop > div:nth-child(1) > div.ddv-button.ddv-button.ddv-load-image")
-    }
-
-    button.addEventListener("click", (event) => {
-        event.stopPropagation();
+    editViewer.on("toggleDropdown", (event) => {
+        // DDV 5.x emits the DOM event directly; DDV 3.x wrapped it in an array.
+        const e = Array.isArray(event) ? event[0] : event;
+        if (e && typeof e.stopPropagation === "function") {
+            e.stopPropagation();
+        }
 
         // Create dropdown if not exists
         if (!dropdown) {
@@ -605,12 +601,13 @@ async function showViewer() {
         dropdown.style.display = dropdown.style.display === "block" ? "none" : "block";
 
         // Position the dropdown below the button
-        const rect = button.getBoundingClientRect();
-        // dropdown.style.left = `${rect.left}px`;
-        // dropdown.style.top = `${rect.bottom + 5}px`;
+        const button = e && (e.currentTarget || e.target);
+        if (button) {
+            const rect = button.getBoundingClientRect();
+            dropdown.style.left = `${rect.left}px`;
+            dropdown.style.top = `${rect.bottom + 5}px`;
+        }
     });
-
-
 }
 
 async function activate(license) {
@@ -627,7 +624,7 @@ async function activate(license) {
         parser = await Dynamsoft.DCP.CodeParser.createInstance();
 
         // Initialize Dynamsoft Document Viewer
-        // Dynamsoft.DDV.Core.engineResourcePath = "https://cdn.jsdelivr.net/npm/dynamsoft-document-viewer@5.0.1/dist/engine";
+        // Dynamsoft.DDV.Core.engineResourcePath = "https://cdn.jsdelivr.net/npm/dynamsoft-document-viewer@5.1.0/dist/engine";
         Dynamsoft.DDV.Core.license = license;
         Dynamsoft.DDV.use(Dynamsoft.DDV.AnnotationPlugin);
         Dynamsoft.DDV.use(Dynamsoft.DDV.ImagePdfParserPlugin);
