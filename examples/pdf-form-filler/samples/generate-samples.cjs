@@ -467,8 +467,21 @@ async function buildJobApplication() {
   h.text(p2, 'Sign above  ·  Applicant named on page 1', ML + 14, 498, { size: 8, color: MUTED });
   h.cell(p2, 'applicant_signed_date', 'DATE SIGNED', ML + 14, 520, 150, { required: true });
 
-  h.text(p2, 'By signing, I certify that the information in this application is complete and accurate.', ML + 338, 432, { size: 9, color: MUTED });
-  h.text(p2, 'I understand that false statements may disqualify my application.', ML + 338, 450, { size: 9, color: MUTED });
+  const certX = ML + 338;
+  const certWidth = CW - 338;
+  const certLines = (() => {
+    const statement = 'By signing, I certify that the information in this application is complete and accurate. I understand that false statements may disqualify my application.';
+    const lines = [];
+    let line = '';
+    for (const word of statement.split(' ')) {
+      const next = line ? `${line} ${word}` : word;
+      if (!line || fonts.regular.widthOfTextAtSize(next, 9) <= certWidth) line = next;
+      else { lines.push(line); line = word; }
+    }
+    if (line) lines.push(line);
+    return lines;
+  })();
+  certLines.forEach((line, i) => h.text(p2, line, certX, 432 + i * 15, { size: 9, color: MUTED }));
 
   h.rect(p2, ML, 628, CW, 86, { fill: TINT });
   h.text(p2, 'What happens next', ML + 14, 644, { size: 10.4, font: fonts.bold, color: NAVY });

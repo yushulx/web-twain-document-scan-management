@@ -16,9 +16,14 @@ export function ruleEmail(value) {
 
 export function ruleDate(value) {
   if (!value) return "";
-  if (!DATE_RE.test(value.trim())) return "Use the YYYY-MM-DD format.";
-  const d = new Date(value.trim() + "T00:00:00");
-  return Number.isNaN(d.getTime()) ? "Enter a real calendar date." : "";
+  const v = value.trim();
+  if (!DATE_RE.test(v)) return "Use the YYYY-MM-DD format.";
+  const [y, m, d] = v.split("-").map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) {
+    return "Enter a real calendar date.";
+  }
+  return "";
 }
 
 export function ruleMoney(value, { integer = false } = {}) {

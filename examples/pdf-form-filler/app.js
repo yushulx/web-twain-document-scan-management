@@ -105,6 +105,7 @@ const state = {
     customFile: null,
     customScenario: null,
     placeMode: false,
+    pointerDragged: false,
     awaitSignatureField: null,
     modal: null,
     collapsed: new Set(),
@@ -135,6 +136,10 @@ function normalizeRaw(meta, raw) {
         case 'combobox':
             return raw === null || raw === undefined ? '' : String(raw);
         case 'listbox':
+            if (meta.multiSelect === false) {
+                const single = Array.isArray(raw) ? raw[0] : raw;
+                return single === null || single === undefined ? '' : String(single);
+            }
             if (Array.isArray(raw)) return raw.map(String);
             return raw ? [String(raw)] : [];
         default:
@@ -155,6 +160,9 @@ function toRaw(meta, value) {
         case 'combobox':
             return value === '' || value === null || value === undefined ? null : String(value);
         case 'listbox':
+            if (meta.multiSelect === false) {
+                return value === '' || value === null || value === undefined ? null : String(value);
+            }
             return Array.isArray(value) && value.length ? value.map(String) : null;
         default:
             return value === null || value === undefined ? '' : String(value);
@@ -174,7 +182,10 @@ function fieldLabel(name) {
 function isEmptyValue(meta, value) {
     if (!meta) return true;
     if (meta.type === 'checkbox') return value !== true;
-    if (meta.type === 'listbox') return !Array.isArray(value) || value.length === 0;
+    if (meta.type === 'listbox') {
+        if (meta.multiSelect === false) return String(value ?? '').trim() === '';
+        return !Array.isArray(value) || value.length === 0;
+    }
     if (meta.type === 'radio' || meta.type === 'combobox') return String(value ?? '').trim() === '';
     return String(value ?? '').trim() === '';
 }
@@ -187,6 +198,9 @@ function isFieldVisible(name) {
     const meta = state.fields[name];
     if (!meta) return false;
     if (meta.type === 'signature' && state.signatures[name]) return false;
+    // Fields hidden in the PDF itself (/F Hidden or a hidden widget) stay hidden;
+    // the scenario config can only narrow visibility further with visibleWhen.
+    if (meta.visible === false) return false;
     const cfg = fieldConfig(name);
     if (typeof cfg.visibleWhen === 'function') return !!cfg.visibleWhen(state.values);
     return true;
@@ -304,6 +318,7 @@ async function initDDV() {
     DDV.formManager.on('formFieldModified', onFieldModified);
 
     state.viewer = viewer;
+    trackViewerPointers();
     state.ready = true;
     setViewerLoading(false);
 }
@@ -330,6 +345,8 @@ function buildCustomScenario(rawFields, doc, fileName) {
         const pageIndex = f.widgets && f.widgets.length ? Math.max(0, doc.pages.indexOf(f.widgets[0].pageUid)) : 0;
         const label = (f.alternateName && String(f.alternateName).trim()) || prettifyName(f.name) || `Field on page ${pageIndex + 1}`;
         if (f.type === 'signature') {
+            // A signature field hidden in the PDF should not add a visible card to the panel.
+            if (f.visible === false) return;
             sigConfigs[f.name] = {
                 label,
                 hint: 'Click “Add signature”, then click the signature box on the PDF.',
@@ -427,6 +444,10 @@ function initializeScenario(scenario, rawFields, doc) {
 
     rawFields.forEach((f) => {
         const pageIndex = f.widgets && f.widgets.length ? Math.max(0, doc.pages.indexOf(f.widgets[0].pageUid)) : 0;
+        const ext = f.extendedFieldData || {};
+        const multiSelect = f.type === 'listbox'
+            ? (typeof ext.multiSelect === 'boolean' ? ext.multiSelect : f.multiSelect !== false)
+            : false;
         const meta = {
             name: f.name,
             uid: f.uid,
@@ -435,6 +456,8 @@ function initializeScenario(scenario, rawFields, doc) {
             value: f.value,
             readonly: !!f.readonly,
             required: !!f.required,
+            visible: f.visible !== false && ext.visible !== false,
+            multiSelect,
             alternateName: f.alternateName || '',
             widgets: f.widgets || [],
             pageIndex,
@@ -774,6 +797,12 @@ function renderField(name, opts = {}) {
             <option value="">Select…</option>
             ${optsList.map((o) => `<option value="${attr(o.value)}" ${String(val) === o.value ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}
         </select>`;
+    } else if (meta.type === 'listbox' && meta.multiSelect === false) {
+        const optsList = choices(meta);
+        control = `<select class="pff-select" id="${id}" data-field="${attr(name)}">
+            <option value="">Select…</option>
+            ${optsList.map((o) => `<option value="${attr(o.value)}" ${String(val) === o.value ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}
+        </select>`;
     } else if (meta.type === 'listbox') {
         const optsList = choices(meta);
         const arr = Array.isArray(val) ? val : [];
@@ -1021,7 +1050,7 @@ function syncControlsFromState() {
             const b = String(val) === el.value;
             if (el.checked !== b) el.checked = b;
         } else if (meta.type === 'listbox') {
-            const selected = Array.isArray(val) ? val : [];
+            const selected = meta.multiSelect === false ? [String(val ?? '')] : (Array.isArray(val) ? val : []);
             Array.from(el.options || []).forEach((opt) => {
                 const should = selected.includes(opt.value);
                 if (opt.selected !== should) opt.selected = should;
@@ -1033,8 +1062,14 @@ function syncControlsFromState() {
     });
     $$('[data-multifield]', body).forEach((el) => {
         const name = el.dataset.multifield;
-        if (el.tagName === 'SELECT') return;
         const arr = Array.isArray(state.values[name]) ? state.values[name] : [];
+        if (el.tagName === 'SELECT') {
+            Array.from(el.options || []).forEach((opt) => {
+                const should = arr.includes(opt.value);
+                if (opt.selected !== should) opt.selected = should;
+            });
+            return;
+        }
         const should = arr.includes(el.dataset.option);
         if (el.checked !== should) el.checked = should;
     });
@@ -1358,6 +1393,10 @@ function handleControlInteraction(event) {
             value = target.value;
             break;
         case 'listbox':
+            if (meta.multiSelect === false) {
+                value = target.value;
+                break;
+            }
             return;
         default:
             if (cfg.multiline) value = target.value;
@@ -1828,7 +1867,7 @@ function onWidgetClicked(event) {
     const meta = state.fields[name];
     if (state.placeMode) {
         // Clicks on a form widget do not emit the viewer click event; place the signature here instead.
-        const widget = meta && (meta.widgets.find((w) => w.widgetUid === event.widgetUid) || meta.widgets[0]);
+        const widget = meta && (meta.widgets.find((w) => w.uid === event.widgetUid) || meta.widgets[0]);
         const style = event.style || {};
         if (widget && style.width !== undefined && style.height !== undefined) {
             placeFreeSignatureAt(
@@ -1841,10 +1880,14 @@ function onWidgetClicked(event) {
     }
     if (!meta) return;
     if (name === state.awaitSignatureField) state.awaitSignatureField = null;
-    if (meta.type !== 'signature') return;
+    if (meta.type !== 'signature') {
+        // PDF -> panel navigation: bring the matching panel row into view.
+        highlightPanelRow(name);
+        return;
+    }
     const cfg = state.sigConfigs[name];
     if (!cfg) return;
-    const widget = meta.widgets.find((w) => w.widgetUid === event.widgetUid) || meta.widgets[0];
+    const widget = meta.widgets.find((w) => w.uid === event.widgetUid) || meta.widgets[0];
     const pageUid = widget ? widget.pageUid : null;
     if (!pageUid) return;
     const style = event.style || {};
@@ -1856,6 +1899,18 @@ function onWidgetClicked(event) {
         height: Number(style.height) || 44,
     };
     openSignatureModal(name, { anchor, fromField: true });
+}
+
+function highlightPanelRow(name) {
+    const body = $('#assistant-body');
+    if (!body) return;
+    const row = $$('[data-row-field]', body).find((el) => el.dataset.rowField === name);
+    if (!row || row.hidden) return;
+    expandSection(row.closest('.pff-section'));
+    row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    row.classList.remove('pff-row-flash');
+    void row.offsetWidth;
+    row.classList.add('pff-row-flash');
 }
 
 function hidePlaceBanner() {
@@ -1892,6 +1947,11 @@ function placeFreeSignatureAt(pageUid, centerX, centerY) {
 
 function onViewerClick(event) {
     if (!event || !state.doc || !state.scenario) return;
+    // Releasing a drag on a stamp also fires a viewer click; never treat it as a click on the page.
+    if (state.pointerDragged) {
+        state.pointerDragged = false;
+        return;
+    }
     if (state.placeMode) {
         placeFreeSignatureAt(event.pageUid, event.imageX, event.imageY);
         return;
@@ -1899,6 +1959,8 @@ function onViewerClick(event) {
     if (!state.scenario.isCustom && state.scenario.signatures) {
         for (const [key, cfg] of Object.entries(state.scenario.signatures)) {
             if (cfg.x === undefined) continue;
+            // Already signed: dragging the stamp moves it; change it from the panel button.
+            if (state.signatures[key]) continue;
             const pi = state.pageIndexByUid[event.pageUid];
             if (cfg.pageIndex !== pi) continue;
             if (
@@ -1912,13 +1974,29 @@ function onViewerClick(event) {
     }
 }
 
+function trackViewerPointers() {
+    const el = $('#viewer');
+    if (!el) return;
+    let down = null;
+    el.addEventListener('pointerdown', (e) => {
+        down = { x: e.clientX, y: e.clientY };
+        state.pointerDragged = false;
+    }, true);
+    window.addEventListener('pointerup', (e) => {
+        if (!down) return;
+        state.pointerDragged = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6;
+        down = null;
+    }, true);
+    el.addEventListener('pointercancel', () => { down = null; }, true);
+}
+
 /* ------------------------------------------------------------------ */
 /* Sample data, clear, export                                          */
 /* ------------------------------------------------------------------ */
 
 function defaultEmpty(meta) {
     if (meta.type === 'checkbox') return false;
-    if (meta.type === 'listbox') return [];
+    if (meta.type === 'listbox') return meta.multiSelect === false ? '' : [];
     return '';
 }
 
@@ -2109,7 +2187,22 @@ function focusField(name) {
     const meta = state.fields[name];
     if (meta && isFieldVisible(name)) {
         try { state.viewer.goToField(meta.uid); } catch (_) { /* noop */ }
+        flashPdfField(meta.uid);
     }
+}
+
+function flashPdfField(uid) {
+    if (!state.viewer || typeof state.viewer.getFieldElements !== 'function') return;
+    let elements = [];
+    try { elements = state.viewer.getFieldElements(uid) || []; } catch (_) { return; }
+    (Array.isArray(elements) ? elements : [elements]).forEach((el) => {
+        const node = el && (el.container || el.content || el);
+        if (!node || !node.classList) return;
+        node.classList.remove('pff-widget-flash');
+        void node.offsetWidth;
+        node.classList.add('pff-widget-flash');
+        setTimeout(() => node.classList.remove('pff-widget-flash'), 1400);
+    });
 }
 
 function focusSignature(key) {
