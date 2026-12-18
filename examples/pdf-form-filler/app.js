@@ -316,6 +316,9 @@ async function initDDV() {
     viewer.on('formWidgetClicked', onWidgetClicked);
     viewer.on('click', onViewerClick);
     DDV.formManager.on('formFieldModified', onFieldModified);
+    if (DDV.annotationManager && typeof DDV.annotationManager.on === 'function') {
+        DDV.annotationManager.on('annotationsDeleted', onAnnotationsDeleted);
+    }
 
     state.viewer = viewer;
     trackViewerPointers();
@@ -1810,14 +1813,9 @@ async function commitSignature(key, ctx, png, opts = {}) {
     }
 }
 
-function removeSignature(key) {
+function forgetSignature(key) {
     const sig = state.signatures[key];
-    if (!sig) return;
-    try {
-        if (sig.annotationUid) state.DDV.annotationManager.deleteAnnotations([sig.annotationUid]);
-    } catch (err) {
-        console.warn('[pdf-form-filler] deleteAnnotations failed', err);
-    }
+    if (!sig) return false;
     const cfg = state.sigConfigs[key];
     if (sig.hideField && cfg && cfg.fieldName && state.fields[cfg.fieldName]) {
         trySetProps(state.fields[cfg.fieldName].uid, { visible: true });
@@ -1828,17 +1826,45 @@ function removeSignature(key) {
         state.freeSignatures = state.freeSignatures.filter((k) => k !== key);
         delete state.sigConfigs[key];
         refreshFreeWrap();
-    } else if (cfg && cfg.genericField) {
-        refreshSignatureCard(key);
     } else {
         refreshSignatureCard(key);
     }
+    return true;
+}
+
+function refreshAfterSignatureChange() {
     if (state.showErrors) {
         state.lastValidation = validateAll();
         refreshValidationUI();
     } else {
         updateProgress();
     }
+}
+
+function removeSignature(key) {
+    const sig = state.signatures[key];
+    if (!sig) return;
+    try {
+        if (sig.annotationUid) state.DDV.annotationManager.deleteAnnotations([sig.annotationUid]);
+    } catch (err) {
+        console.warn('[pdf-form-filler] deleteAnnotations failed', err);
+    }
+    if (forgetSignature(key)) refreshAfterSignatureChange();
+}
+
+// A stamp deleted from the viewer (select + Delete key) must also clear the app state,
+// otherwise the panel still shows it as signed and the signature slot cannot be re-signed.
+function onAnnotationsDeleted(event) {
+    const uids = (event && event.annotationUids) || [];
+    if (!uids.length) return;
+    let changed = false;
+    for (const uid of uids) {
+        for (const key of Object.keys(state.signatures)) {
+            const sig = state.signatures[key];
+            if (sig && sig.annotationUid === uid && forgetSignature(key)) changed = true;
+        }
+    }
+    if (changed) refreshAfterSignatureChange();
 }
 
 function handleSignatureAddClick(key) {
@@ -1901,13 +1927,34 @@ function onWidgetClicked(event) {
     openSignatureModal(name, { anchor, fromField: true });
 }
 
+// Scroll only the assistant's section list. Element.scrollIntoView() also scrolls the
+// document, which makes the whole page jump when a PDF field is clicked.
+function scrollPanelTo(el, { center = true, behavior = 'smooth' } = {}) {
+    const scroller = $('#assistant-body');
+    if (!scroller || !el || !scroller.contains(el)) return;
+    const sr = scroller.getBoundingClientRect();
+    const er = el.getBoundingClientRect();
+    const max = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+    let top = scroller.scrollTop;
+    if (center) {
+        top += er.top - sr.top - Math.max(0, (sr.height - er.height) / 2);
+    } else if (er.top < sr.top) {
+        top += er.top - sr.top - 10;
+    } else if (er.bottom > sr.bottom) {
+        top += er.bottom - sr.bottom + 10;
+    } else {
+        return;
+    }
+    scroller.scrollTo({ top: Math.min(max, Math.max(0, top)), behavior });
+}
+
 function highlightPanelRow(name) {
     const body = $('#assistant-body');
     if (!body) return;
     const row = $$('[data-row-field]', body).find((el) => el.dataset.rowField === name);
     if (!row || row.hidden) return;
     expandSection(row.closest('.pff-section'));
-    row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    scrollPanelTo(row, { center: true });
     row.classList.remove('pff-row-flash');
     void row.offsetWidth;
     row.classList.add('pff-row-flash');
@@ -2131,8 +2178,6 @@ async function handleExport(mode = 'annotation') {
     refreshValidationUI();
     if (issues.length) {
         toast(`Fix ${issues.length} ${issues.length === 1 ? 'issue' : 'issues'} before exporting.`, 'error');
-        const panel = $('#issues-panel');
-        if (panel && !panel.hidden) panel.scrollIntoView({ block: 'nearest' });
         return;
     }
     state.busy = true;
@@ -2177,7 +2222,7 @@ function focusField(name) {
     const row = $$('[data-row-field]', body).find((el) => el.dataset.rowField === name);
     if (row) {
         expandSection(row.closest('.pff-section'));
-        row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        scrollPanelTo(row, { center: true });
         flashElement(row);
         const control = $('input:not([type="hidden"]):not([readonly]), select, textarea', row);
         if (control && !control.disabled) {
@@ -2210,7 +2255,7 @@ function focusSignature(key) {
     const card = body ? $$('[data-sig-card]', body).find((el) => el.dataset.sigCard === key) : null;
     if (card) {
         expandSection(card.closest('.pff-section'));
-        card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        scrollPanelTo(card, { center: true });
         flashElement(card);
     }
     const cfg = state.sigConfigs[key];
