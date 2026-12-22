@@ -65,3 +65,6 @@ The script writes `purchase-order.pdf`, `expense-claim.pdf`, `job-application.pd
 - `DDV.annotationManager.createAnnotation(pageUid, "stamp", { x, y, width, height, stamp: pngBlob, opacity: 1 })` returns a `Promise` — await it before reading `stamp.uid` or saving.
 - Form widgets are interactive only in Pan mode. A live `signature` field widget renders above the page, so the demo hides it with `setFieldProps(uid, { visible: false })` before placing the stamp.
 - XFA forms and PDF JavaScript actions are not supported by DDV 5.1.
+
+## Blog
+[How to Build a PDF Form Filler in JavaScript with Dynamsoft Document Viewer 5.1](https://www.dynamsoft.com/codepool/build-pdf-form-filler-javascript-document-viewer.html)
