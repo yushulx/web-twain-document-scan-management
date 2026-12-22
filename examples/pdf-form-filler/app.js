@@ -1,4 +1,4 @@
-import { SCENARIOS, scenarioById } from './scenarios.js';
+import { SCENARIOS, scenarioById } from './scenarios.js?v=20261222a';
 
 /* ------------------------------------------------------------------ */
 /* License                                                             */
