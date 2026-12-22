@@ -3,7 +3,7 @@
  *
  * Field metadata comes from the loaded PDF (type, options, required, readonly).
  * This file adds the human labels, layout groups, conditional rules, computed
- * fields, sample data and visual-signature anchors for the three built-in forms.
+ * fields, sample data and visual-signature anchors for the four built-in forms.
  */
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -35,6 +35,18 @@ export function ruleMoney(value, { integer = false } = {}) {
   return /^\d+(\.\d{1,2})?$/.test(v) ? "" : "Enter an amount like 125.00.";
 }
 
+export function rulePhone(value) {
+  if (!value) return "";
+  return /^[+()\-.\s\d]{7,20}$/.test(value.trim()) ? "" : "Enter a valid phone number.";
+}
+
+export function ruleRange(value, min, max, message) {
+  if (!value) return "";
+  const v = String(value).trim();
+  if (!/^\d+(\.\d+)?$/.test(v) || Number(v) < min || Number(v) > max) return message;
+  return "";
+}
+
 function money(n) {
   if (!Number.isFinite(n)) return "0.00";
   return (Math.round(n * 100) / 100).toFixed(2);
@@ -44,6 +56,301 @@ function num(v) {
   const n = Number(String(v ?? "").replace(/[$,%\s,]/g, ""));
   return Number.isFinite(n) ? n : 0;
 }
+
+/* ------------------------------------------------------------------ */
+/* Patient intake                                                      */
+/* ------------------------------------------------------------------ */
+
+const ruleHeight = (v) => ruleRange(v, 24, 96, "Enter height in inches (24–96).");
+const ruleWeight = (v) => ruleRange(v, 30, 700, "Enter weight in pounds (30–700).");
+
+const intakeFields = {
+  patient_id: { label: "Patient ID", span: 1, hint: "Assigned by the clinic." },
+  intake_date: { label: "Intake date", span: 1, validate: ruleDate, placeholder: "YYYY-MM-DD" },
+  dob: { label: "Date of birth", span: 1, validate: ruleDate, placeholder: "YYYY-MM-DD" },
+  visit_type: { label: "Visit type", span: 1, requiredMessage: "Choose a visit type." },
+  department: { label: "Department", span: 1, requiredMessage: "Choose a department." },
+  preferred_language: { label: "Preferred language", span: 1 },
+  visit_reason: {
+    label: "Reason for visit / main concern",
+    span: 2,
+    multiline: true,
+    rows: 2,
+    placeholder: "Briefly describe your symptoms or the reason for today's visit.",
+  },
+
+  full_name: { label: "Full name", span: 2 },
+  phone: { label: "Phone", span: 1, validate: rulePhone },
+  email: { label: "Email", span: 1, validate: ruleEmail, placeholder: "name@example.com" },
+  address: { label: "Street address", span: 2 },
+  city: { label: "City", span: 1 },
+  state: { label: "State", span: 1 },
+  postal_code: { label: "ZIP code", span: 1 },
+  preferred_contact: {
+    label: "Preferred contact",
+    span: 1,
+    chips: true,
+    requiredMessage: "Choose how the clinic should contact you.",
+  },
+  emergency_contact: { label: "Emergency contact", span: 1 },
+  emergency_phone: { label: "Emergency contact phone", span: 1, validate: rulePhone },
+  emergency_relation: { label: "Relationship", span: 1 },
+
+  conditions: {
+    label: "Existing conditions",
+    span: 2,
+    required: true,
+    widget: "chips",
+    hint: "Select all that apply, or choose “None of the above”.",
+    requiredMessage: "Select at least one condition or None of the above.",
+  },
+  has_allergies: {
+    label: "Allergies to medication, food or latex",
+    span: 2,
+    hint: "Allergy details are required when this is checked.",
+  },
+  allergy_details: {
+    label: "Allergy details",
+    span: 2,
+    multiline: true,
+    rows: 2,
+    visibleWhen: (v) => v.has_allergies === true,
+    requiredWhen: (v) => v.has_allergies === true,
+    placeholder: "Medication, food or latex allergy and the reaction.",
+  },
+  taking_medications: {
+    label: "Currently taking medications",
+    span: 2,
+    hint: "Medication details are required when this is checked.",
+  },
+  medication_list: {
+    label: "Current medications & doses",
+    span: 2,
+    multiline: true,
+    rows: 3,
+    visibleWhen: (v) => v.taking_medications === true,
+    requiredWhen: (v) => v.taking_medications === true,
+    placeholder: "Medication, strength and how often you take it.",
+  },
+  height_in: {
+    label: "Height (in)",
+    span: 1,
+    inputMode: "decimal",
+    validate: ruleHeight,
+    placeholder: "e.g. 66",
+  },
+  weight_lb: {
+    label: "Weight (lb)",
+    span: 1,
+    inputMode: "decimal",
+    validate: ruleWeight,
+    placeholder: "e.g. 148",
+  },
+  bmi: {
+    label: "BMI (calculated)",
+    span: 2,
+    computed: true,
+    hint: "BMI = 703 × weight (lb) ÷ height (in)². Height and weight are optional.",
+  },
+
+  payer: {
+    label: "Primary insurance / payer",
+    span: 2,
+    requiredMessage: "Choose an insurance plan or Self-pay.",
+  },
+  member_id: {
+    label: "Member ID",
+    span: 1,
+    visibleWhen: (v) => !!v.payer && v.payer !== "Self-pay",
+    requiredWhen: (v) => !!v.payer && v.payer !== "Self-pay",
+  },
+  group_number: {
+    label: "Group number",
+    span: 1,
+    visibleWhen: (v) => !!v.payer && v.payer !== "Self-pay",
+  },
+  policy_holder: {
+    label: "Policy holder name",
+    span: 2,
+    visibleWhen: (v) => !!v.payer && v.payer !== "Self-pay",
+    requiredWhen: (v) => !!v.payer && v.payer !== "Self-pay",
+  },
+  policy_relation: {
+    label: "Relationship to patient",
+    span: 1,
+    chips: true,
+    visibleWhen: (v) => !!v.payer && v.payer !== "Self-pay",
+    requiredWhen: (v) => !!v.payer && v.payer !== "Self-pay",
+    requiredMessage: "Choose the policy holder's relationship to the patient.",
+  },
+  payment_arrangement: {
+    label: "Payment arrangement",
+    span: 2,
+    visibleWhen: (v) => v.payer === "Self-pay",
+    requiredWhen: (v) => v.payer === "Self-pay",
+    requiredMessage: "Choose how you will pay for this visit.",
+  },
+  has_secondary_insurance: {
+    label: "Secondary insurance",
+    span: 2,
+    hint: "Secondary payer and member ID are required when this is checked.",
+  },
+  secondary_payer: {
+    label: "Secondary insurance / payer",
+    span: 2,
+    visibleWhen: (v) => v.has_secondary_insurance === true,
+    requiredWhen: (v) => v.has_secondary_insurance === true,
+  },
+  secondary_member_id: {
+    label: "Secondary member ID",
+    span: 1,
+    visibleWhen: (v) => v.has_secondary_insurance === true,
+    requiredWhen: (v) => v.has_secondary_insurance === true,
+  },
+  secondary_group: {
+    label: "Secondary group number",
+    span: 1,
+    visibleWhen: (v) => v.has_secondary_insurance === true,
+  },
+
+  consent_treatment: {
+    label: "I consent to examination, assessment and treatment by Northwind Health Clinic providers.",
+    span: 2,
+    requiredMessage: "Please give consent for examination and treatment.",
+  },
+  consent_privacy: {
+    label: "I acknowledge the Notice of Privacy Practices and authorize use of my health information.",
+    span: 2,
+    requiredMessage: "Please acknowledge the Notice of Privacy Practices.",
+  },
+  consent_communications: {
+    label: "I agree to receive appointment reminders and follow-up messages by phone, text or email.",
+    span: 2,
+  },
+  signer_name: { label: "Name of signer (print)", span: 1, requiredMessage: "Add the name of the person signing." },
+  patient_signed_date: { label: "Date signed", span: 1, validate: ruleDate, placeholder: "YYYY-MM-DD" },
+  signer_relation: {
+    label: "Signer relationship to patient",
+    span: 2,
+    requiredMessage: "Choose the signer's relationship to the patient.",
+  },
+};
+
+const intakeSample = {
+  intake_date: "2026-12-22",
+  dob: "1984-03-17",
+  visit_type: "New patient visit",
+  department: "Primary care",
+  preferred_language: "English",
+  visit_reason: "Establish primary care and review recurring migraine headaches over the past three months.",
+  full_name: "Elena M. Vasquez",
+  phone: "+1 206 555 0173",
+  email: "elena.vasquez@example.com",
+  address: "718 Alder Street, Apt 4B",
+  city: "Seattle",
+  state: "WA",
+  postal_code: "98109",
+  preferred_contact: "Email",
+  emergency_contact: "Marco Vasquez",
+  emergency_phone: "+1 206 555 0188",
+  emergency_relation: "Spouse / partner",
+  conditions: ["High blood pressure"],
+  has_allergies: true,
+  allergy_details: "Penicillin (rash); seasonal pollen.",
+  taking_medications: true,
+  medication_list: "Lisinopril 10 mg, once daily in the morning.\nIbuprofen 200 mg as needed for headache, up to twice a week.",
+  height_in: "66",
+  weight_lb: "148",
+  payer: "Blue Harbor PPO",
+  member_id: "BHP-8841207",
+  group_number: "GRP-20418",
+  policy_holder: "Elena M. Vasquez",
+  policy_relation: "Self",
+  payment_arrangement: "",
+  has_secondary_insurance: false,
+  secondary_payer: "",
+  secondary_member_id: "",
+  secondary_group: "",
+  consent_treatment: true,
+  consent_privacy: true,
+  consent_communications: true,
+  signer_name: "Elena M. Vasquez",
+  patient_signed_date: "2026-12-22",
+  signer_relation: "Patient",
+};
+
+const intakeScenario = {
+  id: "patient-intake",
+  label: "Patient intake",
+  tabLabel: "Patient intake",
+  badge: "Healthcare",
+  title: "Patient intake",
+  description: "Register a new patient, capture insurance and health details, and sign the consent section.",
+  pdf: "samples/patient-intake.pdf",
+  documentIdField: "patient_id",
+  filenameBase: "patient-intake",
+  fields: intakeFields,
+  sections: [
+    { id: "visit", title: "Visit details", layout: "grid", fields: ["patient_id", "intake_date", "dob", "visit_type", "department", "preferred_language", "visit_reason"] },
+    {
+      id: "patient",
+      title: "Patient information",
+      layout: "grid",
+      fields: ["full_name", "phone", "email", "address", "city", "state", "postal_code", "preferred_contact", "emergency_contact", "emergency_phone", "emergency_relation"],
+    },
+    {
+      id: "health",
+      title: "Health information",
+      layout: "grid",
+      fields: ["conditions", "has_allergies", "allergy_details", "taking_medications", "medication_list", "height_in", "weight_lb", "bmi"],
+    },
+    {
+      id: "insurance",
+      title: "Insurance",
+      layout: "grid",
+      fields: ["payer", "member_id", "group_number", "policy_holder", "policy_relation", "payment_arrangement", "has_secondary_insurance", "secondary_payer", "secondary_member_id", "secondary_group"],
+    },
+    {
+      id: "consent",
+      title: "Consent & authorization",
+      layout: "grid",
+      fields: ["consent_treatment", "consent_privacy", "consent_communications"],
+    },
+    {
+      id: "signature",
+      title: "Patient / guardian signature",
+      layout: "grid",
+      fields: ["signer_name", "patient_signed_date", "signer_relation"],
+      signatures: ["signature_patient"],
+    },
+  ],
+  signatures: {
+    signature_patient: {
+      label: "Patient / guardian signature",
+      hint: "Placed on the patient signature line on page 2.",
+      pageIndex: 1,
+      x: 54,
+      y: 536,
+      width: 292,
+      height: 46,
+      nameField: "signer_name",
+      sampleName: "Elena M. Vasquez",
+      required: true,
+    },
+  },
+  sample: intakeSample,
+  sampleSignatures: { signature_patient: "Elena M. Vasquez" },
+  compute(values) {
+    const height = num(values.height_in);
+    const weight = num(values.weight_lb);
+    if (!(height > 0) || !(weight > 0)) return { bmi: "" };
+    const bmi = (703 * weight) / (height * height);
+    return { bmi: Number.isFinite(bmi) && bmi > 0 ? bmi.toFixed(1) : "" };
+  },
+  validateExtra() {
+    return [];
+  },
+};
 
 /* ------------------------------------------------------------------ */
 /* Purchase order                                                      */
@@ -564,7 +871,7 @@ const jobScenario = {
   },
 };
 
-export const SCENARIOS = [poScenario, expScenario, jobScenario];
+export const SCENARIOS = [intakeScenario, poScenario, expScenario, jobScenario];
 
 export function scenarioById(id) {
   return SCENARIOS.find((s) => s.id === id) || null;

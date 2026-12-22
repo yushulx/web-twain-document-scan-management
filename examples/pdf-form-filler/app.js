@@ -83,7 +83,7 @@ const state = {
     viewer: null,
     doc: null,
     scenario: null,
-    scenarioId: 'purchase-order',
+    scenarioId: 'patient-intake',
     fields: {},
     order: [],
     uidToName: {},
@@ -624,8 +624,8 @@ function closeCustomTab() {
     state.customFile = null;
     state.customScenario = null;
     if (state.scenarioId === 'custom') {
-        state.scenarioId = 'purchase-order';
-        loadScenario(scenarioById('purchase-order'));
+        state.scenarioId = 'patient-intake';
+        loadScenario(scenarioById('patient-intake'));
     } else {
         renderTabs();
     }
@@ -2087,7 +2087,7 @@ async function fillSample() {
     refreshValidationUI();
     updateProgress();
     try { state.viewer.goToPage(0); } catch (_) { /* noop */ }
-    toast('Sample data filled in. Try editing a line item or clearing the form.', 'success');
+    toast('Sample data filled in. Edit any field or clear the form.', 'success');
 }
 
 function clearForm() {
@@ -2475,7 +2475,7 @@ async function boot() {
         showViewerError(err);
         return;
     }
-    await loadScenario(scenarioById('purchase-order'));
+    await loadScenario(scenarioById('patient-intake'));
 }
 
 boot();

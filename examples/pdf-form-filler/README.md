@@ -6,10 +6,10 @@ A browser-based PDF form filler built with [Dynamsoft Document Viewer](https://w
 
 ## Features
 
-- **Three built-in fillable forms** — a two-page purchase order, expense claim and job application. Each sample is a real AcroForm PDF with named text fields, checkboxes, radio groups, combo boxes and list boxes.
+- **Four built-in fillable forms** — a two-page patient intake (healthcare), purchase order, expense claim and job application. Each sample is a real AcroForm PDF with named text fields, checkboxes, radio groups, combo boxes and list boxes.
 - **Two-way sync** — type into a PDF widget and the side panel updates; edit a panel control and the PDF field is written with `DDV.formManager.setFieldProps()`.
-- **Calculated fields** — line amounts, subtotal, tax, total and amount due are read-only PDF fields recomputed by the app and written back with `setFieldProps()`.
-- **Conditional fields** — `visible` and `required` are toggled per field: ticking “Ship to company HQ” hides the delivery-address fields, and choosing “Bank transfer” reveals and requires the bank details.
+- **Calculated fields** — line amounts, subtotal, tax, total, amount due and BMI are read-only PDF fields recomputed by the app and written back with `setFieldProps()`.
+- **Conditional fields** — `visible` and `required` are toggled per field: ticking “Ship to company HQ” hides the delivery-address fields, choosing “Bank transfer” reveals and requires the bank details, and in the patient intake form choosing “Self-pay” swaps the member and policy holder fields for a payment arrangement while ticking “Currently taking medications” reveals the medication list.
 - **Validation** — required fields, date/email/money format rules, half-filled line items and missing signatures are listed as issues; clicking an issue navigates to the field or opens the signature dialog.
 - **Signatures** — draw with mouse, touch or stylus, or type a name in a script font. The drawing is trimmed to a transparent PNG and placed on the signature line as a stamp annotation. This is a visual signature, not a PKI digital signature.
 - **Open your own PDF** — any fillable PDF gets a generic panel built from the fields `formManager.getFields()` finds, plus a Place signature mode for scanned PDFs.
@@ -41,9 +41,9 @@ The CDN script tags and `ENGINE_PATH` are pinned to `dynamsoft-document-viewer@5
 | --- | --- |
 | `index.html` | Page shell: scenario tabs, custom DDV toolbar, PDF viewer, assistant panel and signature dialog |
 | `app.js` | DDV 5.1 integration: FormPlugin, field model, two-way sync, validation, signature stamp and export |
-| `scenarios.js` | Field schema, labels, rules, calculations, sample data and signature positions for the three built-in forms |
+| `scenarios.js` | Field schema, labels, rules, calculations, sample data and signature positions for the four built-in forms |
 | `styles.css` | Layout and theme |
-| `samples/*.pdf` | The three sample fillable PDFs |
+| `samples/*.pdf` | The four sample fillable PDFs |
 | `samples/generate-samples.cjs` | pdf-lib script that regenerates the sample PDFs |
 | `thumbnail.png` | Thumbnail image |
 
@@ -55,7 +55,7 @@ npm install pdf-lib
 node generate-samples.cjs .
 ```
 
-The script writes `purchase-order.pdf`, `expense-claim.pdf` and `job-application.pdf` next to itself. Field names and drawn signature-line coordinates must stay in sync with `scenarios.js`.
+The script writes `purchase-order.pdf`, `expense-claim.pdf`, `job-application.pdf` and `patient-intake.pdf` next to itself. Field names and drawn signature-line coordinates must stay in sync with `scenarios.js`.
 
 ## Implementation Notes
 

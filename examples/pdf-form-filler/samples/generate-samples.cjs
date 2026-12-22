@@ -1,6 +1,6 @@
 /*
- * Generates the three fillable sample PDFs used by the PDF Form Filler demo:
- *   purchase-order.pdf, expense-claim.pdf, job-application.pdf
+ * Generates the four fillable sample PDFs used by the PDF Form Filler demo:
+ *   purchase-order.pdf, expense-claim.pdf, job-application.pdf, patient-intake.pdf
  *
  * Usage (from this folder):
  *   npm install pdf-lib
@@ -28,10 +28,10 @@ const ACCENT = rgb(0.06, 0.42, 0.42);
 const outDir = process.argv[2] || path.join(__dirname, 'out');
 fs.mkdirSync(outDir, { recursive: true });
 
-async function makeDoc() {
+async function makeDoc(meta = {}) {
   const doc = await PDFDocument.create();
-  doc.setTitle('Northwind Trading Co. form');
-  doc.setAuthor('Northwind Trading Co.');
+  doc.setTitle(meta.title || 'Northwind Trading Co. form');
+  doc.setAuthor(meta.author || 'Northwind Trading Co.');
   doc.setProducer('Codepool sample generator');
   const fonts = {
     regular: await doc.embedFont(StandardFonts.Helvetica),
@@ -167,7 +167,7 @@ function makeHelpers({ doc, form, fonts }) {
   function header(page, o) {
     rect(page, ML, 26, 34, 34, { fill: NAVY });
     text(page, 'N', ML + 17, 31, { size: 19, font: fonts.bold, color: rgb(1, 1, 1), align: 'center' });
-    text(page, 'NORTHWIND TRADING CO.', ML + 46, 28, { size: 15.5, font: fonts.bold, color: NAVY });
+    text(page, o.company || 'NORTHWIND TRADING CO.', ML + 46, 28, { size: 15.5, font: fonts.bold, color: NAVY });
     text(page, o.companyLine || '42 Harbor Street, Suite 300, Seattle, WA 98104  ·  purchasing@northwind.example  ·  +1 206 555 0100', ML + 46, 48, { size: 7.8, color: MUTED });
     if (o.largeTitle) text(page, o.largeTitle, W - MR, 27, { size: 18.5, font: fonts.bold, color: NAVY, align: 'right' });
     if (o.smallHeader) text(page, o.smallHeader, W - MR, 53, { size: 8.2, color: MUTED, align: 'right' });
@@ -492,8 +492,125 @@ async function buildJobApplication() {
   await finish(doc, form, fonts, 'job-application.pdf');
 }
 
+/* ================================================================== */
+/* 4. PATIENT INTAKE                                                   */
+/* ================================================================== */
+async function buildPatientIntake() {
+  const ctx = await makeDoc({ title: 'Northwind Health Clinic patient intake form', author: 'Northwind Health Clinic' });
+  const h = makeHelpers(ctx);
+  const { doc, form, fonts } = ctx;
+  const CLINIC = 'NORTHWIND HEALTH CLINIC';
+  const CLINIC_LINE = '1200 Cedar Avenue, Suite 200, Seattle, WA 98101  ·  +1 206 555 0120';
+  const FOOTER = 'Northwind Health Clinic  ·  Patient Intake Form  ·  Form PT-01 (v1.0)';
+
+  const p1 = doc.addPage([W, H]);
+  h.header(p1, { company: CLINIC, companyLine: CLINIC_LINE, largeTitle: 'PATIENT INTAKE FORM', smallHeader: 'New patient · Adult intake', footerLeft: FOOTER, pageNo: '1 of 2' });
+
+  h.cell(p1, 'patient_id', 'PATIENT ID', ML, 86, 130, { value: 'PT-2026-1048', readonly: true, required: true, fontSize: 10.6, textColor: NAVY });
+  h.cell(p1, 'intake_date', 'INTAKE DATE', 186, 86, 112, { value: '2026-12-22', required: true });
+  h.cell(p1, 'dob', 'DATE OF BIRTH', 310, 86, 112, { required: true });
+  h.pill(p1, 'NEW PATIENT', W - MR, 101);
+
+  h.sectionTitle(p1, 'VISIT DETAILS', ML, 136);
+  h.cellDropdown(p1, 'visit_type', 'VISIT TYPE', ML, 152, 170, ['New patient visit', 'Annual physical', 'Follow-up', 'Urgent care', 'Telehealth'], { required: true });
+  h.cellDropdown(p1, 'department', 'DEPARTMENT', 222, 152, 180, ['Primary care', 'Cardiology', 'Dermatology', 'Pediatrics', 'Behavioral health'], { required: true });
+  h.cellDropdown(p1, 'preferred_language', 'PREFERRED LANGUAGE', 414, 152, 158, ['English', 'Spanish', 'Vietnamese', 'Somali', 'Chinese', 'Other'], {});
+  h.label(p1, 'REASON FOR VISIT / MAIN CONCERN', ML, 194);
+  h.addText(p1, 'visit_reason', ML, 205, CW, 36, { multiline: true, required: true, fontSize: 9.6 });
+
+  h.sectionTitle(p1, 'PATIENT INFORMATION', ML, 256);
+  h.cell(p1, 'full_name', 'FULL NAME', ML, 272, 260, { required: true });
+  h.cell(p1, 'phone', 'PHONE', 312, 272, 260, { required: true });
+  h.cell(p1, 'email', 'EMAIL', ML, 310, 260, {});
+  h.cell(p1, 'address', 'STREET ADDRESS', 312, 310, 260, { required: true });
+  h.cell(p1, 'city', 'CITY', ML, 348, 170, { required: true });
+  h.cell(p1, 'state', 'STATE', 222, 348, 60, { required: true });
+  h.cell(p1, 'postal_code', 'ZIP CODE', 294, 348, 90, { required: true });
+  h.label(p1, 'PREFERRED CONTACT', 396, 348);
+  h.addRadio(p1, 'preferred_contact', ['Phone', 'Email', 'Text'], [[400, 365], [470, 365], [528, 365]], { required: true });
+  h.cell(p1, 'emergency_contact', 'EMERGENCY CONTACT (NAME)', ML, 386, 260, { required: true });
+  h.cell(p1, 'emergency_phone', 'EMERGENCY CONTACT PHONE', 312, 386, 260, { required: true });
+  h.cellDropdown(p1, 'emergency_relation', 'RELATIONSHIP', ML, 424, 180, ['Spouse / partner', 'Parent', 'Sibling', 'Adult child', 'Friend', 'Other'], { required: true });
+
+  h.sectionTitle(p1, 'HEALTH INFORMATION', ML, 478);
+  h.label(p1, 'EXISTING CONDITIONS (SELECT ALL THAT APPLY)', ML, 496);
+  h.addListbox(p1, 'conditions', ML, 508, 254, 82, ['Diabetes', 'High blood pressure', 'Asthma', 'Heart disease', 'Thyroid disorder', 'None of the above'], { required: true });
+  h.text(p1, 'Hold Ctrl / Cmd to select more than one condition.', ML, 596, { size: 8, color: MUTED });
+  h.checkRow(p1, 'has_allergies', ML + 2, 620, 'Allergies to medication, food or latex', { fontSize: 10 });
+  h.label(p1, 'ALLERGY DETAILS', ML, 644);
+  h.addText(p1, 'allergy_details', ML, 655, 254, 36, { multiline: true, fontSize: 9.4 });
+
+  h.checkRow(p1, 'taking_medications', 314, 496, 'Currently taking medications', { fontSize: 10 });
+  h.label(p1, 'CURRENT MEDICATIONS & DOSES', 312, 518);
+  h.addText(p1, 'medication_list', 312, 529, 260, 56, { multiline: true, fontSize: 9.4 });
+  h.cell(p1, 'height_in', 'HEIGHT (IN)', 312, 598, 78, {});
+  h.cell(p1, 'weight_lb', 'WEIGHT (LB)', 400, 598, 78, {});
+  h.cell(p1, 'bmi', 'BMI (AUTO)', 488, 598, 84, { readonly: true });
+  h.text(p1, 'BMI = 703 × weight (lb) ÷ height (in)²', 312, 634, { size: 8, color: MUTED });
+  h.text(p1, 'Height and weight are optional.', 312, 648, { size: 8, color: MUTED });
+
+  const p2 = doc.addPage([W, H]);
+  h.header(p2, { company: CLINIC, companyLine: CLINIC_LINE, smallHeader: 'Patient Intake Form  ·  Page 2 of 2', footerLeft: FOOTER, pageNo: '2 of 2' });
+
+  h.sectionTitle(p2, 'INSURANCE', ML, 98);
+  h.cellDropdown(p2, 'payer', 'PRIMARY INSURANCE / PAYER', ML, 114, 254, ['Blue Harbor PPO', 'Cascade Mutual', 'Medicare Part B', 'Medicaid', 'Self-pay'], { required: true });
+  h.cell(p2, 'member_id', 'MEMBER ID', 306, 114, 130, {});
+  h.cell(p2, 'group_number', 'GROUP NUMBER', 448, 114, 124, {});
+  h.cell(p2, 'policy_holder', 'POLICY HOLDER NAME', ML, 152, 254, {});
+  h.label(p2, 'RELATIONSHIP TO PATIENT', 312, 152);
+  h.addRadio(p2, 'policy_relation', ['Self', 'Spouse', 'Dependent'], [[316, 169], [390, 169], [482, 169]], {});
+  h.cellDropdown(p2, 'payment_arrangement', 'PAYMENT ARRANGEMENT (SELF-PAY)', ML, 194, 220, ['Pay in full', 'Payment plan', 'Financial assistance'], {});
+  h.checkRow(p2, 'has_secondary_insurance', 314, 196, 'Secondary insurance', { fontSize: 10 });
+  h.cellDropdown(p2, 'secondary_payer', 'SECONDARY INSURANCE / PAYER', ML, 246, 254, ['Cascade Mutual', 'Medicare Part B', 'Medicaid', 'Other'], {});
+  h.cell(p2, 'secondary_member_id', 'SECONDARY MEMBER ID', 306, 246, 130, {});
+  h.cell(p2, 'secondary_group', 'SECONDARY GROUP', 448, 246, 124, {});
+
+  h.sectionTitle(p2, 'CONSENT & AUTHORIZATION', ML, 306);
+  h.checkRow(p2, 'consent_treatment', ML + 2, 328, 'I consent to examination, assessment and treatment by Northwind Health Clinic providers.', { fontSize: 10, required: true });
+  h.checkRow(p2, 'consent_privacy', ML + 2, 354, 'I acknowledge the Notice of Privacy Practices and authorize use of my health information.', { fontSize: 10, required: true });
+  h.checkRow(p2, 'consent_communications', ML + 2, 380, 'I agree to receive appointment reminders and follow-up messages by phone, text or email.', { fontSize: 10 });
+  h.cell(p2, 'signer_name', 'NAME OF SIGNER (PRINT)', ML, 412, 260, { required: true });
+  h.cell(p2, 'patient_signed_date', 'DATE SIGNED', 312, 412, 150, { required: true });
+  h.cellDropdown(p2, 'signer_relation', 'SIGNER RELATIONSHIP TO PATIENT', ML, 450, 220, ['Patient', 'Parent / guardian', 'Legal representative', 'Caregiver'], { required: true });
+
+  h.sectionTitle(p2, 'PATIENT / GUARDIAN SIGNATURE', ML, 500);
+  h.rect(p2, ML, 518, 320, 158, { fill: rgb(0.973, 0.98, 0.988), border: LINE, borderWidth: 0.5 });
+  h.text(p2, 'Patient or guardian signature', ML + 14, 532, { size: 9, color: MUTED });
+  h.line(p2, ML + 14, 588, ML + 306, 588, { color: INK, width: 0.9 });
+  h.text(p2, 'Sign above  ·  Patient or legally authorized representative', ML + 14, 596, { size: 8, color: MUTED });
+  h.text(p2, 'A copy of this signed form is retained in the patient record.', ML + 14, 620, { size: 8.2, color: MUTED });
+
+  const nextX = 376;
+  const nextW = W - MR - nextX;
+  h.rect(p2, nextX, 518, nextW, 158, { fill: TINT });
+  h.text(p2, 'WHAT HAPPENS NEXT', nextX + 12, 532, { size: 9.4, font: fonts.bold, color: NAVY });
+  const nextSteps = [
+    '1. Front desk verifies your photo ID and insurance card at check-in.',
+    '2. A medical assistant reviews medications and allergies before you see the provider.',
+    '3. Your signed form is saved to your patient record.',
+  ];
+  let ny = 552;
+  for (const step of nextSteps) {
+    let cur = '';
+    for (const word of step.split(' ')) {
+      const next = cur ? `${cur} ${word}` : word;
+      if (!cur || fonts.regular.widthOfTextAtSize(next, 8.4) <= nextW - 24) cur = next;
+      else { h.text(p2, cur, nextX + 12, ny, { size: 8.4, color: INK }); ny += 12; cur = word; }
+    }
+    if (cur) { h.text(p2, cur, nextX + 12, ny, { size: 8.4, color: INK }); ny += 12; }
+    ny += 4;
+  }
+
+  h.rect(p2, ML, 692, CW, 42, { fill: TINT });
+  h.text(p2, 'Questions? Call the front desk at +1 206 555 0120 or email frontdesk@northwindhealth.example.', ML + 14, 702, { size: 8.8, color: NAVY });
+  h.text(p2, 'Retain a copy for your records. Form PT-01 v1.0  ·  Northwind Health Clinic.', ML + 14, 718, { size: 8, color: MUTED });
+
+  await finish(doc, form, fonts, 'patient-intake.pdf');
+}
+
 (async () => {
   await buildPurchaseOrder();
   await buildExpenseClaim();
   await buildJobApplication();
+  await buildPatientIntake();
 })();
