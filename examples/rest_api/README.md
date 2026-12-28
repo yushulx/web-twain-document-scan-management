@@ -1,119 +1,30 @@
-Effortlessly scan paper documents to web pages using the Dynamic Web TWAIN RESTful API. 
+# Dynamic Web TWAIN 19.5 REST API Example (JavaScript)
 
-## Pre-requisites
--  Install Dynamsoft Service.
-    - Windows: [Dynamsoft-Service-Setup.msi](https://demo.dynamsoft.com/DWT/DWTResources/dist/DynamsoftServiceSetup.msi)
-    - macOS: [Dynamsoft-Service-Setup.pkg](https://demo.dynamsoft.com/DWT/DWTResources/dist/DynamsoftServiceSetup.pkg)
-    - Linux: 
-        - [Dynamsoft-Service-Setup.deb](https://demo.dynamsoft.com/DWT/DWTResources/dist/DynamsoftServiceSetup.deb)
-        - [Dynamsoft-Service-Setup-arm64.deb](https://demo.dynamsoft.com/DWT/DWTResources/dist/DynamsoftServiceSetup-arm64.deb)
-        - [Dynamsoft-Service-Setup-mips64el.deb](https://demo.dynamsoft.com/DWT/DWTResources/dist/DynamsoftServiceSetup-mips64el.deb)
-        - [Dynamsoft-Service-Setup.rpm](https://demo.dynamsoft.com/DWT/DWTResources/dist/DynamsoftServiceSetup.rpm)
+Plain-JavaScript example using `fetch()` against the **Dynamic Web TWAIN 19.5** standard REST API (`/api/`):
 
-- Obtain a [free trial license](https://www.dynamsoft.com/customer/license/trialLicense/?product=dcv&package=cross-platform) for Dynamic Web TWAIN.
+- `GET  /api/device/scanners?type=<mask>` — list TWAIN, WIA, ICA, SANE, and eSCL scanners
+- `POST /api/device/scanners/jobs` — create and start a scan job (`DWT-PRODUCT-KEY` header)
+- `GET  /api/device/scanners/jobs/{jobuid}/next-page?type=image/jpeg` — stream scanned pages until `204 No Content`
+- `DELETE /api/device/scanners/jobs/{jobuid}` — release the scanner lock
 
-## Online Demo
-https://yushulx.me/web-twain-document-scan-management/examples/rest_api/
+Optional Bearer token authentication (`Authorization: Bearer <token>`) is supported for DWT 19.5+ services with access control enabled.
 
-## Code Snippet
-- The host value:
+## Prerequisites
 
-    ```javascript
-    const port = window.location.protocol === 'https:' ? 18623 : 18622;
-    const host = window.location.protocol + '//' + "local.dynamsoft.com:" + port;
-    ```
-    
+1. Install **Dynamic Web TWAIN Service 19.5.2**:
+   - Windows: [DynamicWebTWAINServiceSetup.msi](https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.msi)
+   - macOS: [DynamicWebTWAINServiceSetup.pkg](https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.pkg)
+   - Linux: [DynamicWebTWAINServiceSetup.deb](https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.deb) / [RPM](https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.rpm)
+2. Get a [30-day free trial license](https://www.dynamsoft.com/customer/license/trialLicense/?product=dcv&package=cross-platform).
+3. Serve this folder over HTTP/HTTPS (do not open via `file://`):
 
-- List wanted scanners:
-    
-    ```javascript
-    async function getDevices(host, scannerType) {
-        devices = [];
-        let url = host + '/DWTAPI/Scanners'
-        if (scannerType != null) {
-            url += '?type=' + scannerType;
-        }
-    
-        try {
-            let response = await axios.get(url)
-                .catch(error => {
-                    console.log(error);
-                });
-    
-            if (response.status == 200 && response.data.length > 0) {
-                console.log('\nAvailable scanners: ' + response.data.length);
-                return response.data;
-            }
-        } catch (error) {
-            console.log(error);
-        }
-        return [];
-    }
-    ```
+```bash
+python3 -m http.server 8080
+# open http://localhost:8080/
+```
 
-- Trigger the scan and return a job ID:
+If calling the service from a different origin, add your page origin to `Access-Control-Allow-Origin` in `DSConfiguration.ini` and restart the service.
 
-    ```javascript
-    async function scanDocument(host, parameters, timeout = 30) {
-        let url = host + '/DWTAPI/ScanJobs?timeout=' + timeout;
-    
-        try {
-            let response = await axios.post(url, parameters)
-                .catch(error => {
-                    console.log('Error: ' + error);
-                });
-    
-            let jobId = response.data;
-    
-            if (response.status == 201) {
-                return jobId;
-            }
-            else {
-                console.log(response);
-            }
-        }
-        catch (error) {
-            console.log(error);
-        }
-    
-    
-        return '';
-    }
-    ```
-    
-- Get scanned images:
+## Tutorial
 
-    ```javascript
-    async function getImages(host, jobId) {
-        let images = [];
-        let url = host + '/DWTAPI/ScanJobs/' + jobId + '/NextDocument';
-        console.log('Start downloading images......');
-        while (true) {
-            try {
-                const response = await axios({
-                    method: 'GET',
-                    url: url,
-                    responseType: 'arraybuffer',
-                });
-    
-                if (response.status == 200) {
-                    const arrayBuffer = response.data;
-                    const blob = new Blob([arrayBuffer], { type: 'image/jpeg' });
-                    const imageUrl = URL.createObjectURL(blob);
-    
-                    images.push(imageUrl);
-                }
-                else {
-                    console.log(response);
-                }
-    
-            } catch (error) {
-                // console.error("Error downloading image:", error);
-                console.error('No more images.');
-                break;
-            }
-        }
-    
-        return images;
-    }
-    ```
+[How to Scan Documents from a Web Page Using the Dynamic Web TWAIN REST API](https://www.dynamsoft.com/codepool/web-twain-rest-api-scan-document.html)

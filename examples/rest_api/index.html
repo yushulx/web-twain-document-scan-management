@@ -4,10 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Dynamsoft RESTful API Example</title>
+    <title>Dynamic Web TWAIN 19.5 REST API Example</title>
     <link rel="stylesheet" href="main.css">
-    <script src="https://unpkg.com/axios@1.6.7/dist/axios.min.js"></script>
 </head>
 
 <body>
@@ -20,57 +18,56 @@
         <ul>
             <li>
                 <div class="row">
-                    <label>Get a License key from <a
-                            href="https://www.dynamsoft.com/customer/license/trialLicense/?product=dcv&package=cross-platform"
-                            target="_blank">here</a>. </label>
-                    <input type="text" id="inputText" placeholder="Place your license key here for document scanning">
+                    <label for="serviceUrl">Service URL (default HTTP 18622 / HTTPS 18623)</label>
+                    <input type="url" id="serviceUrl" placeholder="http://127.0.0.1:18622">
                 </div>
             </li>
-            <br />
             <li>
                 <div class="row">
-                    <label>Install and run the latest Dynamsoft Service.
-                    </label>
+                    <label for="inputText">Get a <a href="https://www.dynamsoft.com/customer/license/trialLicense/?product=dcv&amp;package=cross-platform" target="_blank" rel="noopener">30-day free trial license</a></label>
+                    <input type="text" id="inputText" placeholder="Paste your DWT product key (sent as DWT-PRODUCT-KEY header)">
+                </div>
+            </li>
+            <li>
+                <div class="row">
+                    <label for="accessToken">Optional Service Access Token (Bearer auth, DWT 19.5+)</label>
+                    <input type="password" id="accessToken" placeholder="Leave blank if token validation is disabled">
+                </div>
+            </li>
+            <li>
+                <div class="row">
+                    <label>Install and run Dynamic Web TWAIN Service 19.5.2:</label>
                     <ul>
-                        <li><a href="https://demo.dynamsoft.com/DWT/DWTResources/dist/DynamsoftServiceSetup.msi"
-                                target="_blank">Windows</a></li>
-                        <li><a href="https://demo.dynamsoft.com/DWT/DWTResources/dist/DynamsoftServiceSetup.pkg"
-                                target="_blank">Mac</a></li>
-                        <li><a href="https://demo.dynamsoft.com/DWT/DWTResources/dist/DynamsoftServiceSetup.deb"
-                                target="_blank">Linux</a></li>
+                        <li><a href="https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.msi" target="_blank" rel="noopener">Windows (.msi)</a></li>
+                        <li><a href="https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.pkg" target="_blank" rel="noopener">macOS (.pkg)</a></li>
+                        <li><a href="https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.deb" target="_blank" rel="noopener">Linux DEB</a> / <a href="https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.rpm" target="_blank" rel="noopener">RPM</a></li>
                     </ul>
                 </div>
             </li>
         </ul>
-
-
-
-
-
     </div>
 
-    <!-- Dynamic Web TWAIN -->
     <div class="container" id="dwt">
         <div class="row">
             <div>
-                <button id="query-devices-button">Get Devices</button>
-                <select id="sources">
-                </select>
-                <button id="scan-button">Scan Documents</button>
+                <button id="query-devices-button" type="button">Get Devices</button>
+                <select id="sources"></select>
+                <label><input type="checkbox" id="useFeeder"> ADF</label>
+                <label><input type="checkbox" id="useDuplex"> Duplex</label>
+                <button id="scan-button" type="button">Scan Documents</button>
             </div>
-
+            <p id="status" role="status" aria-live="polite"></p>
         </div>
 
         <div class="row">
             <div class="full-img">
-                <img id="document-image">
+                <img id="document-image" alt="Scanned document preview">
             </div>
         </div>
 
         <div class="row">
             <div class="thumb-bar" id="thumb-bar">
-                <div class="thumb-box" id="thumb-box">
-                </div>
+                <div class="thumb-box" id="thumb-box"></div>
             </div>
         </div>
     </div>

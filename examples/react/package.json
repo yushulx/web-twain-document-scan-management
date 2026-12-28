@@ -1,38 +1,24 @@
 {
-  "name": "dwt-react-simple",
-  "version": "0.1.0",
-  "homepage": ".",
+  "name": "dwt-react-vite",
   "private": true,
-  "dependencies": {
-    "@testing-library/jest-dom": "^4.2.4",
-    "@testing-library/react": "^9.3.2",
-    "@testing-library/user-event": "^7.1.2",
-    "dwt": "^19.5.1",
-    "dwt-react-simple": "file:",
-    "ncp": "^2.0.0",
-    "react": "^16.13.1",
-    "react-dom": "^16.13.1",
-    "react-scripts": "^5.0.1"
-  },
+  "version": "1.0.0",
+  "type": "module",
   "scripts": {
-    "start": "ncp node_modules/dwt/dist public/dwt-resources && react-scripts start",
-    "build": "react-scripts build && ncp node_modules/dwt/dist build/dwt-resources",
-    "test": "ncp node_modules/dwt/dist public/dwt-resources && react-scripts test",
-    "eject": "react-scripts eject"
+    "copy-dwt": "node scripts/copy-dwt.mjs",
+    "dev": "npm run copy-dwt && vite",
+    "build": "npm run copy-dwt && tsc -b && vite build",
+    "preview": "vite preview"
   },
-  "eslintConfig": {
-    "extends": "react-app"
+  "dependencies": {
+    "dwt": "^19.5.2",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
   },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
   }
 }

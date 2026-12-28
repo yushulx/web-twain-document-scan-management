@@ -1,37 +1,33 @@
-# React Document Scanning App with Dynamic Web TWAIN
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app). It utilizes the [Dynamic Web TWAIN SDK](https://www.dynamsoft.com/web-twain/overview/) to enable document scanning and management features in a React app.
+# React + Vite Document Scanning App with Dynamic Web TWAIN 19.5
+
+Modern **React 19 + Vite + TypeScript** sample for [Dynamic Web TWAIN 19.5.2](https://www.dynamsoft.com/web-twain/overview/), replacing Create React App and `ncp`.
 
 ## Features
-- **Scan Documents**: Interface with physical document scanners directly from your React app.
-- **Load Local Files**: Import and manage local documents in various formats, including BMP, JPG, PNG, TIFF, and PDF.
+
+- Cross-platform scanner discovery (`TWAIN`, `WIA`, `ICA`, `SANE`, and `eSCL`) via `GetDevicesAsync()`
+- React `StrictMode`-safe initialization and `Dynamsoft.DWT.Unload()` cleanup
+- Local image and PDF import (`Addon.PDF.SetReaderOptions`)
+- Cross-platform asset copy script (`scripts/copy-dwt.mjs` using `fs.cpSync`)
 
 ## Prerequisites
-- **Node.js**: Ensure Node.js is installed on your system.
-- **Dynamic Web TWAIN License**: Obtain a [free trial license](https://www.dynamsoft.com/customer/license/trialLicense/?product=dcv&package=cross-platform) for the Dynamic Web TWAIN SDK.
+
+- Node.js 20+
+- [Dynamic Web TWAIN 30-day free trial license](https://www.dynamsoft.com/customer/license/trialLicense/?product=dcv&package=cross-platform)
+- Dynamic Web TWAIN Service 19.5.2 installed on the desktop (or the [virtual scanner](https://github.com/yushulx/virtual-scanner/releases))
 
 ## Getting Started
 
-Follow these steps to set up and run the project:
+```bash
+npm install
+VITE_DWT_LICENSE_KEY="YOUR-TRIAL-LICENSE-KEY" npm run dev
+```
 
-1. Set the license key in `src/DynamsoftSDK.js`:
+For production builds:
 
-    ```js
-    Dynamsoft.DWT.ProductKey = 'LICENSE-KEY';
-    ```
-2. Navigate to the project directory and install the required dependencies:
+```bash
+npm run build
+```
 
-    ```bash
-    npm install
-    ```
+## Tutorial
 
-3. Start the development server:
-
-    ```bash
-    npm start
-    ```
-4. Open `http://localhost:3000` to view the app in your browser.
-
-    ![React web document management](https://www.dynamsoft.com/codepool/img/2021/06/react-web-document-management.gif)
-   
-## Blog
-[React Development: Web Document Management App](https://www.dynamsoft.com/codepool/react-document-scanning-web-twain.html)
+[How to Integrate Document Scanning in a React + Vite App with Dynamic Web TWAIN 19.5](https://www.dynamsoft.com/codepool/react-document-scanning-web-twain.html)

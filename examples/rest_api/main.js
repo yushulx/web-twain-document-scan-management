@@ -1,217 +1,207 @@
-let activateButton = document.getElementById("activate-button");
-let loadingIndicator = document.getElementById("loading-indicator");
-let container = document.getElementById("container");
-const port = window.location.protocol === 'https:' ? 18623 : 18622;
-const host = window.location.protocol + '//' + "127.0.0.1:" + port;
-var data = [];
+const defaultPort = window.location.protocol === 'https:' ? 18623 : 18622;
+const defaultHost = `${window.location.protocol}//127.0.0.1:${defaultPort}`;
 
-let queryDevicesButton = document.getElementById("query-devices-button");
-queryDevicesButton.onclick = async () => {
-    let scannerType = ScannerType.TWAINSCANNER | ScannerType.TWAINX64SCANNER;
-    let devices = await getDevices(host, scannerType);
-    let select = document.getElementById("sources");
-    select.innerHTML = '';
-    for (let i = 0; i < devices.length; i++) {
-        let device = devices[i];
-        let option = document.createElement("option");
-        option.text = device['name'];
-        option.value = JSON.stringify(device);
-        select.add(option);
-    };
+const serviceUrlInput = document.getElementById('serviceUrl');
+const licenseInput = document.getElementById('inputText');
+const tokenInput = document.getElementById('accessToken');
+const sourcesSelect = document.getElementById('sources');
+const statusEl = document.getElementById('status');
+const loadingIndicator = document.getElementById('loading-indicator');
+const queryDevicesButton = document.getElementById('query-devices-button');
+const scanButton = document.getElementById('scan-button');
+const previewImg = document.getElementById('document-image');
+const thumbBox = document.getElementById('thumb-box');
+
+serviceUrlInput.value = defaultHost;
+
+const ScannerType = {
+    TWAINSCANNER: 0x10,
+    WIASCANNER: 0x20,
+    TWAINX64SCANNER: 0x40,
+    ICASCANNER: 0x80,
+    SANESCANNER: 0x100,
+    ESCLSCANNER: 0x200,
+    WIFIDIRECTSCANNER: 0x400,
+    WIATWAINSCANNER: 0x800,
+};
+
+const ALL_SCANNERS =
+    ScannerType.TWAINSCANNER |
+    ScannerType.TWAINX64SCANNER |
+    ScannerType.WIASCANNER |
+    ScannerType.ICASCANNER |
+    ScannerType.SANESCANNER |
+    ScannerType.ESCLSCANNER;
+
+const objectUrls = [];
+
+function getHost() {
+    return (serviceUrlInput.value.trim() || defaultHost).replace(/\/+$/, '');
 }
 
-let scanButton = document.getElementById("scan-button");
-scanButton.onclick = async () => {
-    let select = document.getElementById("sources");
-    let device = select.value;
+function buildHeaders(extra = {}) {
+    const headers = { ...extra };
+    const token = tokenInput.value.trim();
+    if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+    }
+    return headers;
+}
 
-    if (device == null || device.length == 0) {
-        alert('Please select a scanner.');
+function setStatus(message, isError = false) {
+    if (!statusEl) return;
+    statusEl.textContent = message;
+    statusEl.style.color = isError ? '#b42318' : '#244c57';
+}
+
+function setBusy(busy) {
+    queryDevicesButton.disabled = busy;
+    scanButton.disabled = busy;
+    if (loadingIndicator) {
+        loadingIndicator.style.display = busy ? 'flex' : 'none';
+    }
+}
+
+async function getDevices(host, scannerType = ALL_SCANNERS) {
+    const url = `${host}/api/device/scanners?type=${scannerType}`;
+    const response = await fetch(url, { headers: buildHeaders() });
+    if (!response.ok) {
+        throw new Error(`GET /api/device/scanners failed (${response.status})`);
+    }
+    return response.json();
+}
+
+async function createScanJob(host, license, device, config) {
+    const url = `${host}/api/device/scanners/jobs`;
+    const response = await fetch(url, {
+        method: 'POST',
+        headers: buildHeaders({
+            'Content-Type': 'application/json',
+            'DWT-PRODUCT-KEY': license,
+        }),
+        body: JSON.stringify({
+            autoRun: true,
+            device,
+            config,
+            scannerFailureTimeout: 30,
+        }),
+    });
+    if (!response.ok) {
+        const detail = await response.text().catch(() => '');
+        throw new Error(`POST /api/device/scanners/jobs failed (${response.status}) ${detail}`);
+    }
+    return response.json();
+}
+
+async function getImages(host, jobUid) {
+    const images = [];
+    const url = `${host}/api/device/scanners/jobs/${encodeURIComponent(jobUid)}/next-page?type=image/jpeg`;
+    while (true) {
+        const response = await fetch(url, { headers: buildHeaders() });
+        if (response.status === 204 || response.status === 404 || response.status === 410) {
+            break;
+        }
+        if (!response.ok) {
+            throw new Error(`GET next-page failed (${response.status})`);
+        }
+        const blob = await response.blob();
+        if (!blob.size) {
+            break;
+        }
+        const imageUrl = URL.createObjectURL(blob);
+        objectUrls.push(imageUrl);
+        images.push(imageUrl);
+    }
+    return images;
+}
+
+async function deleteJob(host, jobUid) {
+    if (!jobUid) return;
+    await fetch(`${host}/api/device/scanners/jobs/${encodeURIComponent(jobUid)}`, {
+        method: 'DELETE',
+        headers: buildHeaders(),
+    }).catch(() => {});
+}
+
+queryDevicesButton.onclick = async () => {
+    setBusy(true);
+    try {
+        const devices = await getDevices(getHost(), ALL_SCANNERS);
+        sourcesSelect.innerHTML = '';
+        for (const device of devices) {
+            const option = document.createElement('option');
+            option.textContent = device.name;
+            option.value = device.device;
+            sourcesSelect.add(option);
+        }
+        setStatus(devices.length ? `Found ${devices.length} scanner(s).` : 'Service connected, but no scanners were reported.');
+    } catch (error) {
+        setStatus(error.message, true);
+    } finally {
+        setBusy(false);
+    }
+};
+
+scanButton.onclick = async () => {
+    const device = sourcesSelect.value;
+    if (!device) {
+        setStatus('Please get devices and select a scanner first.', true);
+        return;
+    }
+    const license = licenseInput.value.trim();
+    if (!license) {
+        setStatus('Please enter a valid Dynamic Web TWAIN product key.', true);
         return;
     }
 
-    let inputText = document.getElementById("inputText").value;
-    let license = inputText.trim();
-
-    if (license == null || license.length == 0) {
-        alert('Please input a valid license key.');
-    }
-
-    let parameters = {
-        license: license,
-        device: JSON.parse(device)['device'],
-    };
-
-    parameters.config = {
+    const useFeeder = Boolean(document.getElementById('useFeeder')?.checked);
+    const useDuplex = useFeeder && Boolean(document.getElementById('useDuplex')?.checked);
+    const config = {
         IfShowUI: false,
         PixelType: 2,
-        //XferCount: 1,
-        //PageSize: 1,
         Resolution: 200,
-        IfFeederEnabled: false, // Set to true if you want to scan multiple pages
-        IfDuplexEnabled: false,
+        IfFeederEnabled: useFeeder,
+        IfDuplexEnabled: useDuplex,
     };
 
-
-    let jobId = await scanDocument(host, parameters);
-    let images = await getImages(host, jobId, 'images');
-
-    for (let i = 0; i < images.length; i++) {
-        let url = images[i];
-
-        let img = document.getElementById('document-image');
-        img.src = url;
-
-        data.push(url);
-
-        let option = document.createElement("option");
-        option.selected = true;
-        option.text = url;
-        option.value = url;
-
-        let thumbnails = document.getElementById("thumb-box");
-        let newImage = document.createElement('img');
-        newImage.setAttribute('src', url);
-        if (thumbnails != null) {
-            thumbnails.appendChild(newImage);
-            newImage.addEventListener('click', e => {
-                if (e != null && e.target != null) {
-                    let target = e.target;
-                    img.src = target.src;
-                }
-            });
+    const host = getHost();
+    let jobUid = '';
+    setBusy(true);
+    try {
+        setStatus('Creating scan job...');
+        const job = await createScanJob(host, license, device, config);
+        jobUid = job.jobuid;
+        if (!jobUid) {
+            throw new Error('The service did not return a jobuid.');
         }
+
+        const images = await getImages(host, jobUid);
+        if (!images.length) {
+            setStatus('Scan finished with 0 pages (check feeder paper or scanner UI setting).');
+            return;
+        }
+
+        for (const url of images) {
+            previewImg.src = url;
+            const thumb = document.createElement('img');
+            thumb.src = url;
+            thumb.alt = 'Scanned page thumbnail';
+            thumb.addEventListener('click', () => {
+                previewImg.src = url;
+            });
+            thumbBox.appendChild(thumb);
+        }
+        setStatus(`Scanned ${images.length} page(s).`);
+    } catch (error) {
+        setStatus(error.message, true);
+    } finally {
+        await deleteJob(host, jobUid);
+        setBusy(false);
     }
-
-}
-
-const ScannerType = {
-    // TWAIN scanner type, represented by the value 0x10
-    TWAINSCANNER: 0x10,
-
-    // WIA scanner type, represented by the value 0x20
-    WIASCANNER: 0x20,
-
-    // 64-bit TWAIN scanner type, represented by the value 0x40
-    TWAINX64SCANNER: 0x40,
-
-    // ICA scanner type, represented by the value 0x80
-    ICASCANNER: 0x80,
-
-    // SANE scanner type, represented by the value 0x100
-    SANESCANNER: 0x100,
-
-    // eSCL scanner type, represented by the value 0x200
-    ESCLSCANNER: 0x200,
-
-    // WiFi Direct scanner type, represented by the value 0x400
-    WIFIDIRECTSCANNER: 0x400,
-
-    // WIA-TWAIN scanner type, represented by the value 0x800
-    WIATWAINSCANNER: 0x800
 };
 
-// Get available scanners
-async function getDevices(host, scannerType) {
-    devices = [];
-    // Device type: https://www.dynamsoft.com/web-twain/docs/info/api/Dynamsoft_Enum.html
-    // http://local.dynamsoft.com:18622/DWTAPI/Scanners?type=64 for TWAIN only
-    let url = host + '/DWTAPI/Scanners'
-    if (scannerType != null) {
-        url += '?type=' + scannerType;
+window.addEventListener('beforeunload', () => {
+    for (const url of objectUrls) {
+        URL.revokeObjectURL(url);
     }
-
-    try {
-        let response = await axios.get(url)
-            .catch(error => {
-                console.log(error);
-            });
-
-        if (response.status == 200 && response.data.length > 0) {
-            console.log('\nAvailable scanners: ' + response.data.length);
-            return response.data;
-        }
-    } catch (error) {
-        console.log(error);
-    }
-    return [];
-}
-
-// Create a scan job by feeding one or multiple physical documents
-async function scanDocument(host, parameters, timeout = 30) {
-    let url = host + '/DWTAPI/ScanJobs?timeout=' + timeout;
-
-    try {
-        let response = await axios.post(url, parameters)
-            .catch(error => {
-                console.log('Error: ' + error);
-            });
-
-        let jobId = response.data;
-
-        if (response.status == 201) {
-            return jobId;
-        }
-        else {
-            console.log(response);
-        }
-    }
-    catch (error) {
-        console.log(error);
-    }
-
-
-    return '';
-}
-
-// Delete a scan job by job id
-async function deleteJob(host, jobId) {
-    if (!jobId) return;
-
-    let url = host + '/DWTAPI/ScanJobs/' + jobId;
-    console.log('Delete job: ' + url);
-    axios({
-        method: 'DELETE',
-        url: url
-    })
-        .then(response => {
-            // console.log('Status:', response.status);
-        })
-        .catch(error => {
-            // console.log('Error:', error);
-        });
-}
-
-// Get document image streams by job id
-async function getImages(host, jobId) {
-    let images = [];
-    let url = host + '/DWTAPI/ScanJobs/' + jobId + '/NextDocument';
-    console.log('Start downloading images......');
-    while (true) {
-        try {
-            const response = await axios({
-                method: 'GET',
-                url: url,
-                responseType: 'arraybuffer',
-            });
-
-            if (response.status == 200) {
-                const arrayBuffer = response.data;
-                const blob = new Blob([arrayBuffer], { type: 'image/jpeg' });
-                const imageUrl = URL.createObjectURL(blob);
-
-                images.push(imageUrl);
-            }
-            else {
-                console.log(response);
-            }
-
-        } catch (error) {
-            // console.error("Error downloading image:", error);
-            console.error('No more images.');
-            break;
-        }
-    }
-
-    return images;
-}
+});
