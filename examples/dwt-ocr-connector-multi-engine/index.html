@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DWT 19.5.2 OCR Connector Multi-Engine Router</title>
+  <script src="https://unpkg.com/dwt@19.5.2/dist/dynamsoft.webtwain.min.js"></script>
+</head>
+<body>
+  <h1>OCR Connector (Windows / macOS) + Linux Fallback</h1>
+  <input id="licenseKey" placeholder="DWT product key" size="40">
+  <input id="linuxUrl" value="http://127.0.0.1:8095/ocr" size="30">
+  <button id="scanOcrBtn">Scan &amp; Run OCR</button>
+  <pre id="output"></pre>
+  <div id="dwt-viewer"></div>
+  <script src="app.js"></script>
+</body>
+</html>

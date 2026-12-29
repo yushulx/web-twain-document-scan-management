@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Online 3D Hospital Zero-Cloud Intake Station | Dynamsoft Codepool Demo</title>
+    <meta name="description" content="3D dual-path clinical intake scanner (plastic insurance card slot + ADF document hopper) powered by Dynamic Web TWAIN 19.5.2. Decode Code 128 MRN and Data Matrix lab requisitions, auto-fix 180° flipped card backs, trim edges, remove blanks, auto-fill EHR fields and export a PDF/A-3b + SHA-256 manifest with 0 bytes uploaded.">
+    <link rel="canonical" href="https://www.dynamsoft.com/codepool/demos/clinical-intake-scanner-3d/">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Free Online 3D Hospital Zero-Cloud Intake Station | Dynamsoft Codepool Demo">
+    <meta property="og:description" content="Dual-path 3D medical reception scanner (card slot + ADF) wired to Dynamic Web TWAIN 19.5.2: decode Code 128 MRN &amp; Data Matrix lab orders, fix 180° flipped insurance card backs, drop blanks, auto-fill EHR fields and export PDF/A-3b + SHA-256 manifest with 0 bytes uploaded.">
+    <meta property="og:url" content="https://www.dynamsoft.com/codepool/demos/clinical-intake-scanner-3d/">
+    <meta property="og:image" content="https://www.dynamsoft.com/codepool/demos/clinical-intake-scanner-3d/thumbnail.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Free Online 3D Hospital Zero-Cloud Intake Station",
+      "url": "https://www.dynamsoft.com/codepool/demos/clinical-intake-scanner-3d/",
+      "applicationCategory": "HealthApplication",
+      "operatingSystem": "Windows, macOS, Linux (desktop browser)",
+      "browserRequirements": "Requires a modern desktop browser with WebGL 2. Live scanning and SDK processing require the Dynamic Web TWAIN 19.5.2 local service.",
+      "description": "3D dual-path clinical reception scanner (plastic insurance card slot + top ADF hopper) powered by Dynamic Web TWAIN 19.5.2. Decodes real bwip-js Code 128 MRN barcodes and Data Matrix lab requisitions, corrects 180° short-edge flipped card backs, trims frames, drops blank duplex backs, extracts EHR fields locally and exports a PDF/A-3b archive with a SHA-256 manifest — 0 bytes uploaded to the cloud.",
+      "featureList": [
+        "3D medical-white & teal dual-path scanner with front plastic card slot, top ADF hopper, physical catch tray and USB-3 feed to a local EHR monitor",
+        "Real Code 128 MRN/member ID barcodes and Data Matrix lab order codes generated with bwip-js",
+        "Plastic card glare, fax banding noise and short-edge 180° flipped card back simulation",
+        "Auto-orientation via Rotate(idx, 180), card frame trimming via CropAsync(), blank removal via IsBlankImageAsync() and tagging via TagImages()",
+        "Local OCRConnector EHR auto-fill and zero-cloud PDF/A-3b + Web Crypto SHA-256 manifest export"
+      ],
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "publisher": { "@type": "Organization", "name": "Dynamsoft", "url": "https://www.dynamsoft.com/" }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Codepool", "item": "https://www.dynamsoft.com/codepool/" },
+        { "@type": "ListItem", "position": 2, "name": "Demos", "item": "https://www.dynamsoft.com/codepool/demos/" },
+        { "@type": "ListItem", "position": 3, "name": "Free Online 3D Hospital Zero-Cloud Intake Station", "item": "https://www.dynamsoft.com/codepool/demos/clinical-intake-scanner-3d/" }
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does the zero-cloud patient intake architecture keep PHI local?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Every step runs inside the browser tab and the local Dynamic Web TWAIN 19.5.2 Service on 127.0.0.1: barcode decoding, 180° rotation, card cropping, OCR, PDF/A-3b creation and SHA-256 hashing never send document bytes to an external server." }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is the back of a scanned insurance card often upside down?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Plastic ID and insurance cards flipped along the short edge through a duplex card slot produce a back image rotated 180° relative to the front. Dynamic Web TWAIN fixes it directly in the buffer with DWObject.Rotate(index, 180)." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is this demo itself HIPAA-certified?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. The demo demonstrates a zero-cloud, local-processing technical pattern suited for HIPAA-conscious intake workflows, using synthetic patient data only. Production compliance requires your own organizational controls and verification." }
+        }
+      ]
+    }
+    </script>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Oswald:wght@400;500&display=swap">
+    <link rel="stylesheet" href="styles.css">
+    <script src="./license-guard.js"></script>
+    <script src="./diagnostics.js" defer></script>
+</head>
+<body class="explainer-page aml-page">
+    <div class="demo-shell aml-shell">
+        <header class="aml-header">
+            <div class="aml-brand">
+                <img class="brand-logo" src="dynamsoft-logo-landing.svg" width="159" height="39" alt="Dynamsoft">
+                <span class="brand-divider" aria-hidden="true"></span>
+                <h1><span class="brand-tag">Free</span>3D Hospital Zero-Cloud Intake Station</h1>
+            </div>
+            <p class="aml-subtitle">Feed a mixed clinic packet — plastic insurance card (front + short-edge flipped back), Data Matrix lab order, Code 128 clinical form, faxed referral and consent form — through a 3D dual-path card &amp; ADF station. Every byte stays local on <code>127.0.0.1</code> with <strong>0 B cloud upload</strong>.</p>
+        </header>
+        <main class="aml-app" id="app">
+            <section class="aml-stage-col">
+                <div class="aml-viewport">
+                    <canvas id="scene-canvas" class="aml-canvas"></canvas>
+                    <div class="aml-topbar">
+                        <span class="aml-chip aml-chip-mode" id="service-chip"><i></i><span id="service-chip-label">PREVIEW MODE</span></span>
+                        <span class="aml-chip">LOCAL 127.0.0.1 · 0 B CLOUD</span>
+                        <div class="aml-cam-group">
+                            <button type="button" class="aml-cam-btn is-active" data-cam="overview">Overview</button>
+                            <button type="button" class="aml-cam-btn" data-cam="cardslot">Card Slot</button>
+                            <button type="button" class="aml-cam-btn" data-cam="monitor">Monitor</button>
+                        </div>
+                        <button class="aml-icon-btn" id="snapshot-btn" type="button" title="Save snapshot"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+                    </div>
+                    <div class="aml-webgl-overlay" id="webgl-lost-overlay" role="alert" hidden>
+                        <div class="aml-webgl-box">
+                            <p class="aml-jam-eyebrow">3D Display Reset</p>
+                            <h2>The 3D viewport lost its WebGL context</h2>
+                            <p>Your local intake packet inside Dynamic Web TWAIN remains intact. Restore the 3D scene to continue viewing the station.</p>
+                            <button type="button" class="aml-btn aml-btn-primary" id="webgl-restore-btn">Restore 3D View</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="aml-toolbar">
+                    <button type="button" class="aml-btn aml-btn-primary" id="connect-btn"><span id="connect-btn-label">Connect DWT Service</span></button>
+                    <button type="button" class="aml-btn aml-btn-accent" id="run-btn">Process Intake Packet</button>
+                    <button type="button" class="aml-btn aml-btn-secondary" id="manifest-btn" disabled>↓ Export PDF/A-3b + SHA-256</button>
+                    <button type="button" class="aml-btn aml-btn-ghost aml-btn-end" id="reset-btn">Reset</button>
+                </div>
+                <div class="aml-scorecards">
+                    <article class="aml-scorecard aml-scorecard-core">
+                        <header><span class="sc-tag">A</span><div><h2>Zero-Cloud Intake (DWT Core)</h2><p id="sc-sub">Preview mode</p></div><span class="sc-pill" id="sc-pill">preview</span></header>
+                        <dl class="sc-grid">
+                            <div><dt>Kept Pages</dt><dd id="sc-kept">0</dd></div>
+                            <div><dt>Blanks Dropped</dt><dd id="sc-blanks">0</dd></div>
+                            <div><dt>180° Fixed</dt><dd id="sc-flipped">0</dd></div>
+                            <div><dt>Cloud Upload</dt><dd style="color:#0f766e">0 B</dd></div>
+                        </dl>
+                    </article>
+                    <article class="aml-scorecard aml-scorecard-addons">
+                        <header><span class="sc-tag">B</span><div><h2>EHR Auto-Fill (Code 128 + Data Matrix)</h2><p>Addon.BarcodeReader · OCRConnector</p></div><span class="sc-pill" id="sc-ehr-pill">standby</span></header>
+                        <dl class="sc-grid">
+                            <div><dt>Patient</dt><dd id="ehr-name">—</dd></div>
+                            <div><dt>MRN</dt><dd id="ehr-mrn">—</dd></div>
+                            <div><dt>Member ID</dt><dd id="ehr-member">—</dd></div>
+                            <div><dt>Lab Order</dt><dd id="ehr-lab">—</dd></div>
+                        </dl>
+                    </article>
+                </div>
+                <section class="aml-workspace">
+                    <div class="aml-tabs" role="tablist">
+                        <button type="button" role="tab" class="aml-tab is-active" data-tab="viewer">DWT Buffer Viewer <span class="tab-badge" id="tab-buf">0</span></button>
+                        <button type="button" role="tab" class="aml-tab" data-tab="trace">Live API Trace &amp; Code <span class="tab-badge" id="tab-trace">0</span></button>
+                    </div>
+                    <div id="tab-viewer" class="aml-tab-panel">
+                        <div class="aml-tag-bar" id="tag-bar">
+                            <span class="tag-label">Document Tag:</span>
+                            <button type="button" class="tag-chip is-active" data-tag="">All</button>
+                            <button type="button" class="tag-chip" data-tag="INSURANCE">INSURANCE</button>
+                            <button type="button" class="tag-chip" data-tag="LAB">LAB</button>
+                            <button type="button" class="tag-chip" data-tag="CLINICAL">CLINICAL</button>
+                            <button type="button" class="tag-chip" data-tag="CONSENT">CONSENT</button>
+                        </div>
+                        <div class="aml-viewer-toolbar">
+                            <div class="vt-group"><button type="button" id="v-prev" disabled>←</button><span id="v-pos" class="v-pos">0 / 0</span><button type="button" id="v-next" disabled>→</button></div>
+                            <div class="vt-group"><button type="button" id="v-rot180" disabled>Flip 180°</button><button type="button" id="v-crop" disabled>Trim Card</button><button type="button" id="v-zoom-out" disabled>−</button><output id="v-zoom-level" class="v-zoom-level">—</output><button type="button" id="v-zoom-in" disabled>+</button></div>
+                            <div class="vt-group vt-end"><button type="button" id="v-inspect" class="vt-action-btn" disabled title="Open full-screen high-res inspector"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5L14 14M7 5v4M5 7h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Enlarge</span></button></div>
+                        </div>
+                        <div id="viewer-feedback" class="viewer-feedback" role="status" aria-live="polite" hidden></div>
+                        <div class="aml-viewer-frame">
+                            <div id="dwt-viewer" class="dwt-viewer-host" hidden></div>
+                            <div id="dwt-viewer-preview" class="dwt-viewer-preview">
+                                <div class="preview-banner"><strong>Preview Mode</strong> — Connect DWT Service to decode real Code 128 + Data Matrix codes, run <code>Rotate(180)</code>, <code>CropAsync()</code>, <code>OCRConnector</code> and export SHA-256 verified PDF/A-3b locally.</div>
+                                <div id="preview-gallery" class="preview-gallery"><p class="empty-msg">Click <strong>Process Intake Packet</strong> to feed cards &amp; medical forms through the dual-path station.</p></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="tab-trace" class="aml-tab-panel" hidden>
+                        <div class="trace-table-wrap"><table class="trace-table"><thead><tr><th>Time</th><th>API Method</th><th>Arguments</th><th>Result</th><th>ms</th></tr></thead><tbody id="trace-body"><tr><td colspan="5" class="empty-cell">Waiting…</td></tr></tbody></table></div>
+                        <div class="code-head"><h3>Zero-Cloud Intake Snippet</h3><button type="button" class="aml-mini-btn" id="copy-code-btn">Copy</button></div>
+                        <pre class="code-block"><code id="generated-code"></code></pre>
+                    </div>
+                </section>
+                <p id="status" class="aml-status">Ready. HIPAA-ready zero-cloud architecture — documents stay strictly on this computer.</p>
+            </section>
+            <aside class="aml-side-col">
+                <section class="aml-panel">
+                    <div class="panel-head"><h2>1. Local DWT Service</h2><span class="state-dot" id="service-dot"></span></div>
+                    <p class="panel-help" id="service-status-text">Not connected yet.</p>
+                    <div class="btn-stack">
+                        <button type="button" class="aml-btn aml-btn-secondary" id="side-connect-btn">Connect / Refresh</button>
+                        <button id="diagnostics-open" type="button" class="aml-btn aml-btn-ghost" aria-haspopup="dialog" aria-controls="diagnostics-drawer" aria-expanded="false">Run environment diagnostics</button>
+                    </div>
+                    <div class="field-row">
+                        <label class="field" for="ocr-engine"><span>OCR Engine</span><select id="ocr-engine" disabled><option value="">Connect first</option></select></label>
+                        <label class="field" for="ocr-language"><span>Language</span><select id="ocr-language" disabled></select></label>
+                    </div>
+                    <details class="mini-details">
+                        <summary>Service installer &amp; virtual scanner</summary>
+                        <p>Install Dynamic Web TWAIN Service 19.5.2 for live execution:</p>
+                        <ul class="mini-links">
+                            <li><a href="https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.msi">Windows (.msi)</a></li>
+                            <li><a href="https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.pkg">macOS (.pkg)</a></li>
+                            <li><a href="https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.deb">Linux (.deb)</a> / <a href="https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.rpm">(.rpm)</a></li>
+                        </ul>
+                    </details>
+                </section>
+                <section class="aml-panel">
+                    <h2>2. Healthcare Media Physics</h2>
+                    <label class="slider-field"><span>Plastic Card Glare <strong id="glare-val">35%</strong></span><input id="glare-slider" type="range" min="0" max="100" step="5" value="35"></label>
+                    <label class="slider-field"><span>Fax Banding Noise <strong id="fax-val">45%</strong></span><input id="fax-slider" type="range" min="0" max="100" step="5" value="45"></label>
+                    <label class="slider-field"><span>Feeder Skew <strong id="skew-val">±2.2°</strong></span><input id="skew-slider" type="range" min="0" max="6" step="0.2" value="2.2"></label>
+                    <div class="check-group">
+                        <label class="check"><input type="checkbox" id="opt-flip" checked> Short-edge flip on card back (180°)</label>
+                        <label class="check"><input type="checkbox" id="opt-fix-flip" checked> Auto-correct card back orientation</label>
+                        <label class="check"><input type="checkbox" id="opt-crop-card" checked> Auto-crop plastic card frame</label>
+                        <label class="check"><input type="checkbox" id="opt-blank" checked> Drop blank duplex backs</label>
+                    </div>
+                </section>
+            </aside>
+        </main>
+
+        <footer class="demo-footer"><p>Built with <a href="https://www.dynamsoft.com/web-twain/overview/" data-demo-cta="web-twain">Dynamic Web TWAIN 19.5.2</a>, <a href="https://threejs.org/" data-demo-cta="three">Three.js</a> &amp; <a href="https://github.com/metafloor/bwip-js" data-demo-cta="bwip-js">bwip-js</a>. Self-hosting requires your own <a href="https://www.dynamsoft.com/customer/license/trialLicense/?product=dwt" target="_blank" rel="noopener">Dynamsoft license</a>. Zero cloud uploads.</p></footer>
+    </div>
+    <div id="lightbox" class="aml-lightbox" role="dialog" aria-modal="true" hidden>
+        <div class="lb-header"><div class="lb-info"><h2 id="lb-title">Scan</h2><p id="lb-meta">—</p></div><div class="lb-controls"><button type="button" id="lb-zoom-out">−</button><output id="lb-zoom-level" class="lb-zoom-level">100%</output><button type="button" id="lb-zoom-in">+</button><button type="button" id="lb-close" class="lb-close">×</button></div></div>
+        <div id="lb-stage" class="lb-stage"><img id="lb-img" alt="Enlarged clinical scan" draggable="false"></div>
+    </div>
+    <div class="aml-toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/" } }</script>
+    <script src="https://cdn.jsdelivr.net/npm/bwip-js@4.11.4/dist/bwip-js-min.js"></script>
+    <script type="module" src="app.js"></script>
+</body>
+</html>

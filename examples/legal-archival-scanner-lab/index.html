@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Online 3D Legal Dossier &amp; Book Scanner Lab | Dynamsoft Codepool Demo</title>
+    <meta name="description" content="3D overhead archival book and legal dossier scanner powered by Dynamic Web TWAIN 19.5.2. Simulate book gutter shadows, yellowed aging and red official seals, import legacy PDFs with Addon.PDF, split two-page spreads down the spine, reorder exhibits, run full-text OCR search and export searchable PDF/A-3b locally.">
+    <link rel="canonical" href="https://www.dynamsoft.com/codepool/demos/legal-archival-scanner-lab/">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Free Online 3D Legal Dossier &amp; Book Scanner Lab | Dynamsoft Codepool Demo">
+    <meta property="og:description" content="Interactive 3D overhead book cradle scanner connected to Dynamic Web TWAIN 19.5.2: spread splitting with CropAsync(), red notary seal B&amp;W loss tests, PDF re-import, SwitchImage() reordering, local full-text OCR search and searchable PDF/A-3b export.">
+    <meta property="og:url" content="https://www.dynamsoft.com/codepool/demos/legal-archival-scanner-lab/">
+    <meta property="og:image" content="https://www.dynamsoft.com/codepool/demos/legal-archival-scanner-lab/thumbnail.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Free Online 3D Legal Dossier & Book Scanner Lab",
+      "url": "https://www.dynamsoft.com/codepool/demos/legal-archival-scanner-lab/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Windows, macOS, Linux (desktop browser)",
+      "browserRequirements": "Requires a modern desktop browser with WebGL 2. Live scanning and SDK processing require the Dynamic Web TWAIN 19.5.2 local service.",
+      "description": "Interactive 3D overhead book cradle and legal dossier scanner powered by Dynamic Web TWAIN 19.5.2. Simulate gutter shadows, foxing aging, red notary seals, yellow highlights and sideways landscape exhibits; import legacy PDFs with Addon.PDF.SetReaderOptions, split two-page spreads down the spine with CropAsync(), reorder exhibits with SwitchImage(), run local OCR full-text search and export searchable PDF/A-3b.",
+      "featureList": [
+        "3D overhead gantry book cradle with adjustable spine thickness, gutter shadow, laser scan sweep and USB-3 feed to an archival monitor",
+        "Three realistic exhibit types: bound contract spread with red notary seal, 1954 historic deed spread and sideways 90° CCW landscape site plan",
+        "Legacy PDF rasterization via Addon.PDF.SetReaderOptions (CM_RENDERALL, 200 DPI)",
+        "Two-page spread splitting down the spine via CropAsync × 2 and exhibit reordering via SwitchImage / MoveImage",
+        "1-bit B&W red-seal loss test (ConvertToBW), exhibit tagging (TagImages / FilterImagesByTag), local OCR full-text search index and searchable PDF/A-3b export"
+      ],
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "publisher": { "@type": "Organization", "name": "Dynamsoft", "url": "https://www.dynamsoft.com/" }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Codepool", "item": "https://www.dynamsoft.com/codepool/" },
+        { "@type": "ListItem", "position": 2, "name": "Demos", "item": "https://www.dynamsoft.com/codepool/demos/" },
+        { "@type": "ListItem", "position": 3, "name": "Free Online 3D Legal Dossier & Book Scanner Lab", "item": "https://www.dynamsoft.com/codepool/demos/legal-archival-scanner-lab/" }
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why do red court and notary seals disappear when scanning legal records in 1-bit B&W?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Classic 1-bit black-and-white thresholding drops faint red ink and yellow highlighter marks because their luminance sits near the white threshold. Keeping RGB 24-bit capture preserves seals and marginal annotations for evidentiary PDF/A-3b archives." }
+        },
+        {
+          "@type": "Question",
+          "name": "How does Dynamic Web TWAIN split a two-page bound book spread into separate pages?",
+          "acceptedAnswer": { "@type": "Answer", "text": "The demo reads the spread width and height, duplicates the image inside the DWT buffer, calls CropAsync() for the left half (0..mid) and right half (mid..width), then orders the two pages adjacent via MoveImage()." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can legacy PDF bundles be imported and re-exported as searchable PDF/A-3b?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Addon.PDF.SetReaderOptions rasterizes existing PDFs at 200 DPI into the DWT buffer so you can split spreads, rotate sideways exhibits with RotateRight(), run local OCRConnector indexing and save a searchable PDF/A-3b archive with zero cloud uploads." }
+        }
+      ]
+    }
+    </script>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Oswald:wght@400;500&display=swap">
+    <link rel="stylesheet" href="styles.css">
+    <script src="./diagnostics.js" defer></script>
+</head>
+<body class="explainer-page aml-page">
+    <div class="demo-shell aml-shell">
+        <header class="aml-header">
+            <div class="aml-brand">
+                <img class="brand-logo" src="dynamsoft-logo-landing.svg" width="159" height="39" alt="Dynamsoft">
+                <span class="brand-divider" aria-hidden="true"></span>
+                <h1><span class="brand-tag">Free</span>3D Legal Dossier &amp; Book Scanner Lab</h1>
+            </div>
+            <p class="aml-subtitle">Scan thick bound contracts on a 3D overhead book cradle — or re-import legacy PDFs with <code>Addon.PDF.SetReaderOptions</code>. Test how B&amp;W destroys red notary seals, split two-page spreads down the gutter with <code>CropAsync()</code>, reorder exhibits via <code>SwitchImage()</code>, run local OCR full-text search and export searchable <strong>PDF/A-3b</strong>.</p>
+        </header>
+
+        <main class="aml-app" id="app">
+            <section class="aml-stage-col">
+                <div class="aml-viewport" id="viewport">
+                    <canvas id="scene-canvas" class="aml-canvas"></canvas>
+                    <div class="aml-topbar">
+                        <span class="aml-chip aml-chip-mode" id="service-chip"><i aria-hidden="true"></i><span id="service-chip-label">PREVIEW MODE</span></span>
+                        <span class="aml-chip" id="meta-chip">CRADLE · RGB 24-bit</span>
+                        <div class="aml-cam-group">
+                            <button type="button" class="aml-cam-btn is-active" data-cam="overview">Overview</button>
+                            <button type="button" class="aml-cam-btn" data-cam="cradle">Cradle</button>
+                            <button type="button" class="aml-cam-btn" data-cam="monitor">Monitor</button>
+                        </div>
+                        <button class="aml-icon-btn" id="snapshot-btn" type="button" title="Save 3D snapshot"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+                    </div>
+                    <div class="aml-webgl-overlay" id="webgl-lost-overlay" role="alert" hidden>
+                        <div class="aml-webgl-box">
+                            <p class="aml-jam-eyebrow">3D Display Reset</p>
+                            <h2>The 3D viewport lost its WebGL context</h2>
+                            <p>Your legal exhibits inside Dynamic Web TWAIN remain intact. Restore the 3D scene to continue viewing the book cradle.</p>
+                            <button type="button" class="aml-btn aml-btn-primary" id="webgl-restore-btn">Restore 3D View</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="aml-toolbar">
+                    <button type="button" class="aml-btn aml-btn-primary" id="connect-btn"><span id="connect-btn-label">Connect DWT Service</span></button>
+                    <button type="button" class="aml-btn aml-btn-accent" id="scan-btn">Capture Overhead Spread</button>
+                    <label class="aml-btn aml-btn-secondary" style="cursor:pointer">Import PDF / Image<input type="file" id="import-file" accept=".pdf,image/*" hidden disabled></label>
+                    <button type="button" class="aml-btn aml-btn-ghost" id="split-btn" disabled>Split Spread (L / R)</button>
+                    <button type="button" class="aml-btn aml-btn-ghost aml-btn-end" id="reset-btn">Reset</button>
+                </div>
+
+                <div class="aml-scorecards">
+                    <article class="aml-scorecard aml-scorecard-core">
+                        <header><span class="sc-tag">A</span><div><h2>Archival Cleanup (DWT Core)</h2><p id="sc-sub">Preview mode — connect DWT for live edits</p></div><span class="sc-pill" id="sc-pill">preview</span></header>
+                        <dl class="sc-grid">
+                            <div><dt>Buffer Pages</dt><dd id="sc-pages">0</dd></div>
+                            <div><dt>Red Seal</dt><dd id="sc-seal">Preserved</dd></div>
+                            <div><dt>Active Tag</dt><dd id="sc-tag">All</dd></div>
+                            <div><dt>PDF/A Target</dt><dd>PDF/A-3b</dd></div>
+                        </dl>
+                    </article>
+                    <article class="aml-scorecard aml-scorecard-addons">
+                        <header><span class="sc-tag">B</span><div><h2>Full-Text Search &amp; eDiscovery</h2><p>OCRConnector · Searchable PDF/A-3b</p></div><span class="sc-pill" id="sc-ocr-pill">standby</span></header>
+                        <dl class="sc-grid">
+                            <div><dt>OCR Pages</dt><dd id="sc-ocr-pages">0</dd></div>
+                            <div><dt>Search Hits</dt><dd id="sc-hits">0</dd></div>
+                            <div><dt>Exhibits</dt><dd id="sc-exh">0</dd></div>
+                            <div><dt>Uploads</dt><dd>0 B</dd></div>
+                        </dl>
+                    </article>
+                </div>
+
+                <section class="aml-workspace">
+                    <div class="aml-tabs" role="tablist">
+                        <button type="button" role="tab" class="aml-tab is-active" data-tab="viewer">DWT Buffer Viewer <span class="tab-badge" id="tab-buf">0</span></button>
+                        <button type="button" role="tab" class="aml-tab" data-tab="search">OCR Full-Text Search</button>
+                        <button type="button" role="tab" class="aml-tab" data-tab="trace">Live API Trace &amp; Code <span class="tab-badge" id="tab-trace">0</span></button>
+                    </div>
+
+                    <div id="tab-viewer" class="aml-tab-panel" role="tabpanel">
+                        <div class="aml-tag-bar" id="tag-bar">
+                            <span class="tag-label">Exhibit Filter:</span>
+                            <button type="button" class="tag-chip is-active" data-tag="">All</button>
+                            <button type="button" class="tag-chip" data-tag="EXH-A">EXH-A</button>
+                            <button type="button" class="tag-chip" data-tag="EXH-B">EXH-B</button>
+                            <button type="button" class="tag-chip" data-tag="EXH-C">EXH-C</button>
+                        </div>
+                        <div class="aml-viewer-toolbar">
+                            <div class="vt-group">
+                                <button type="button" id="v-prev" disabled>←</button>
+                                <span id="v-pos" class="v-pos">0 / 0</span>
+                                <button type="button" id="v-next" disabled>→</button>
+                            </div>
+                            <div class="vt-group">
+                                <button type="button" id="v-move-up" disabled title="Move page earlier">Move ←</button>
+                                <button type="button" id="v-move-dn" disabled title="Move page later">Move →</button>
+                                <button type="button" id="v-rotate" disabled>Rotate 90°</button>
+                                <button type="button" id="v-bw" disabled title="Test 1-bit B&W — see how red seals disappear">Test B&amp;W</button>
+                            </div>
+                            <div class="vt-group">
+                                <button type="button" id="v-zoom-out" disabled>−</button>
+                                <output id="v-zoom-level" class="v-zoom-level">—</output>
+                                <button type="button" id="v-zoom-in" disabled>+</button>
+                                <button type="button" id="v-zoom-fit" disabled>Fit</button>
+                            </div>
+                            <div class="vt-group vt-end">
+                                <button type="button" id="v-inspect" class="vt-action-btn" disabled title="Open full-screen high-res inspector"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5L14 14M7 5v4M5 7h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Enlarge</span></button>
+                                <button type="button" id="v-export-pdfa" class="vt-action-btn" disabled title="Download all buffered pages as PDF/A-3b"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 2.5v7.5m0 0l-3-3m3 3l3-3M3 13h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>PDF/A-3b</span></button>
+                                <button type="button" id="v-export-search" class="vt-action-btn" disabled title="Save searchable PDF with OCR text layer"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 2.5v7.5m0 0l-3-3m3 3l3-3M3 13h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Searchable PDF</span></button>
+                            </div>
+                        </div>
+                        <div id="viewer-feedback" class="viewer-feedback" role="status" aria-live="polite" hidden></div>
+                        <div class="aml-viewer-frame">
+                            <div id="dwt-viewer" class="dwt-viewer-host" hidden></div>
+                            <div id="dwt-viewer-preview" class="dwt-viewer-preview">
+                                <div class="preview-banner"><strong>Preview Mode</strong> — Connect DWT Service to run real <code>Addon.PDF.SetReaderOptions</code>, spread splitting (<code>CropAsync</code>), <code>SwitchImage</code>, <code>ConvertToBW</code> and searchable <code>PDF/A-3b</code>.</div>
+                                <div id="preview-gallery" class="preview-gallery"><p class="empty-msg">Click <strong>Capture Overhead Spread</strong> to scan the bound contract on the cradle.</p></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-search" class="aml-tab-panel" role="tabpanel" hidden>
+                        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+                            <input id="search-input" type="search" placeholder="Search OCR text (e.g. INDEMNITY, PARCEL, ROOM, 1,250,000)…" style="flex:1;min-width:220px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:5px">
+                            <button type="button" class="aml-btn aml-btn-accent" id="run-ocr-all-btn" disabled>Index All Pages (OCR)</button>
+                        </div>
+                        <div id="search-results" style="display:flex;flex-direction:column;gap:8px"><p class="empty-msg">Connect DWT Service on Windows/macOS and click Index All Pages to build a local full-text search index.</p></div>
+                    </div>
+
+                    <div id="tab-trace" class="aml-tab-panel" role="tabpanel" hidden>
+                        <div class="trace-head"><h3>Live DWT API Trace</h3><button type="button" class="aml-mini-btn" id="clear-trace-btn">Clear</button></div>
+                        <div class="trace-table-wrap"><table class="trace-table"><thead><tr><th>Time</th><th>API Method</th><th>Arguments</th><th>Result</th><th>ms</th></tr></thead><tbody id="trace-body"><tr><td colspan="5" class="empty-cell">Waiting…</td></tr></tbody></table></div>
+                        <div class="code-head"><h3>Generated DWT 19.5.2 Legal Archive Snippet</h3><button type="button" class="aml-mini-btn" id="copy-code-btn">Copy Code</button></div>
+                        <pre class="code-block"><code id="generated-code"></code></pre>
+                    </div>
+                </section>
+                <p id="status" class="aml-status" role="status">Ready. Adjust gutter shadow, aging or red seal contrast, then click <strong>Capture Overhead Spread</strong>.</p>
+            </section>
+
+            <aside class="aml-side-col">
+                <section class="aml-panel">
+                    <div class="panel-head"><h2>1. Local DWT Service</h2><span class="state-dot" id="service-dot"></span></div>
+                    <p class="panel-help" id="service-status-text">Not connected yet.</p>
+                    <div class="btn-stack">
+                        <button type="button" class="aml-btn aml-btn-secondary" id="side-connect-btn">Connect / Refresh Scanners</button>
+                        <button id="diagnostics-open" type="button" class="aml-btn aml-btn-ghost" aria-haspopup="dialog" aria-controls="diagnostics-drawer" aria-expanded="false">Run environment diagnostics</button>
+                    </div>
+                    <div class="field-row">
+                        <label class="field" for="ocr-engine"><span>OCR Engine</span><select id="ocr-engine" disabled><option value="">Connect first</option></select></label>
+                        <label class="field" for="ocr-language"><span>Language</span><select id="ocr-language" disabled></select></label>
+                    </div>
+                    <details class="mini-details">
+                        <summary>Service installer &amp; virtual scanner</summary>
+                        <p>Install Dynamic Web TWAIN Service 19.5.2 for live execution:</p>
+                        <ul class="mini-links">
+                            <li><a href="https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.msi">Windows (.msi)</a></li>
+                            <li><a href="https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.pkg">macOS (.pkg)</a></li>
+                            <li><a href="https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.deb">Linux (.deb)</a> / <a href="https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.rpm">(.rpm)</a></li>
+                        </ul>
+                    </details>
+                </section>
+
+                <section class="aml-panel">
+                    <h2>2. Dossier &amp; Book Physics</h2>
+                    <label class="field" for="exhibit-select"><span>Active Exhibit</span>
+                        <select id="exhibit-select">
+                            <option value="spread-deed" selected>EXH-A: Bound Contract Spread (Red Seal)</option>
+                            <option value="spread-ledger">EXH-B: Historic Property Deed Spread</option>
+                            <option value="floor-plan">EXH-C: Landscape Site Plan Exhibit</option>
+                        </select>
+                    </label>
+                    <label class="slider-field"><span>Spine Gutter Shadow <strong id="gutter-val">55%</strong></span><input id="gutter-slider" type="range" min="0" max="100" step="5" value="55"></label>
+                    <label class="slider-field"><span>Paper Yellowing / Foxing <strong id="aging-val">35%</strong></span><input id="aging-slider" type="range" min="0" max="100" step="5" value="35"></label>
+                    <label class="slider-field"><span>Red Seal Contrast <strong id="seal-val">70%</strong></span><input id="seal-slider" type="range" min="20" max="100" step="5" value="70"></label>
+                    <label class="field" for="color-select"><span>Capture Color Mode</span>
+                        <select id="color-select">
+                            <option value="2" selected>RGB 24-bit (Preserves red seals)</option>
+                            <option value="1">Grayscale 8-bit</option>
+                            <option value="0">B&amp;W 1-bit (Drops red stamps!)</option>
+                        </select>
+                    </label>
+                </section>
+            </aside>
+        </main>
+
+        <footer class="demo-footer"><p>Built with <a href="https://www.dynamsoft.com/web-twain/overview/" data-demo-cta="web-twain">Dynamic Web TWAIN 19.5.2</a> &amp; <a href="https://threejs.org/" data-demo-cta="three">Three.js</a>. Self-hosting requires your own <a href="https://www.dynamsoft.com/customer/license/trialLicense/?product=dwt" target="_blank" rel="noopener">Dynamsoft license</a>. Zero uploads.</p></footer>
+    </div>
+
+    <div id="lightbox" class="aml-lightbox" role="dialog" aria-modal="true" hidden>
+        <div class="lb-header">
+            <div class="lb-info"><h2 id="lb-title">Exhibit Preview</h2><p id="lb-meta">—</p></div>
+            <div class="lb-controls">
+                <button type="button" id="lb-zoom-out">−</button><output id="lb-zoom-level" class="lb-zoom-level">100%</output><button type="button" id="lb-zoom-in">+</button>
+                <button type="button" id="lb-zoom-fit">Fit</button><button type="button" id="lb-zoom-100">100%</button>
+                <button type="button" id="lb-close" class="lb-close">×</button>
+            </div>
+        </div>
+        <div id="lb-stage" class="lb-stage"><img id="lb-img" alt="Enlarged legal exhibit" draggable="false"></div>
+        <div class="lb-footer">Mouse wheel to zoom · Esc to close</div>
+    </div>
+
+    <div class="aml-toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/" } }</script>
+    <script type="module" src="app.js"></script>
+</body>
+</html>

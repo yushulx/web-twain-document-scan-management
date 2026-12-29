@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Free Online 3D Bank Teller Flatbed &amp; KYC Workbench | Dynamsoft Codepool Demo</title>
+    <meta name="description"
+        content="Interactive 3D bank teller flatbed scanner workbench powered by Dynamic Web TWAIN 19.5.2. Position IDs, cheques, utility bills or passports on an A4 glass platen, simulate half-open lid borders, perform permanent pixel-level PII redaction with Erase(), benchmark RGB/Gray/B&W byte sizes, run local OCR and seal an AES-256-GCM envelope.">
+    <link rel="canonical" href="https://www.dynamsoft.com/codepool/demos/bank-teller-kyc-workbench/">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Free Online 3D Bank Teller Flatbed &amp; KYC Workbench | Dynamsoft Codepool Demo">
+    <meta property="og:description"
+        content="Interactive 3D flatbed scanner workbench wired to Dynamic Web TWAIN 19.5.2: skew correction, glass-border crop, permanent pixel-level PII redaction with EraseAsync(), RGB/Gray/B&amp;W byte-size benchmarking, local OCR, PDF/A-3b and AES-256-GCM sealing.">
+    <meta property="og:url" content="https://www.dynamsoft.com/codepool/demos/bank-teller-kyc-workbench/">
+    <meta property="og:image" content="https://www.dynamsoft.com/codepool/demos/bank-teller-kyc-workbench/thumbnail.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Free Online 3D Bank Teller Flatbed & KYC Workbench",
+      "url": "https://www.dynamsoft.com/codepool/demos/bank-teller-kyc-workbench/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Windows, macOS, Linux (desktop browser)",
+      "browserRequirements": "Requires a modern desktop browser with WebGL 2. Live scanning and SDK processing require the Dynamic Web TWAIN 19.5.2 local service.",
+      "description": "Interactive 3D bank teller flatbed scanner workbench powered by Dynamic Web TWAIN 19.5.2. Place ID card pairs, cheques, utility bills or passports on an A4 glass platen, simulate half-open lid ambient borders, perform permanent pixel-level PII redaction via EraseAsync(), benchmark RGB/Grayscale/B&W export sizes, run local OCR and seal an AES-256-GCM encrypted envelope.",
+      "featureList": [
+        "3D hinged flatbed scanner with animated lid, A4 glass platen, sweeping CCD optical bar and USB-3 data pulse to a teller workstation monitor",
+        "Synthetic ID card pair, personal cheque, utility bill and passport MRZ documents with adjustable angle and X/Y placement",
+        "Permanent pixel-level PII redaction using DWObject.EraseAsync() with interactive drag-to-redact selection and presets",
+        "Live RGB 24-bit, Grayscale 8-bit and B&W 1-bit export byte-size benchmarking via ConvertToGrayScale and ConvertToBW",
+        "Auto-deskew (GetSkewAngle + Rotate), glass-border trim (CropAsync), local OCRConnector extraction, PDF/A-3b / TIFF export and Web Crypto AES-256-GCM envelope sealing"
+      ],
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "publisher": { "@type": "Organization", "name": "Dynamsoft", "url": "https://www.dynamsoft.com/" }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Codepool", "item": "https://www.dynamsoft.com/codepool/" },
+        { "@type": "ListItem", "position": 2, "name": "Demos", "item": "https://www.dynamsoft.com/codepool/demos/" },
+        { "@type": "ListItem", "position": 3, "name": "Free Online 3D Bank Teller Flatbed & KYC Workbench", "item": "https://www.dynamsoft.com/codepool/demos/bank-teller-kyc-workbench/" }
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does EraseAsync() permanently remove sensitive PII from scanned KYC documents?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Unlike CSS or PDF overlay boxes that can be deleted or revealed later, DWObject.EraseAsync() overwrites the selected rectangle's underlying raster pixels directly inside the Dynamic Web TWAIN buffer before export to PDF/A-3b or TIFF." }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I test RGB vs Grayscale vs B&W file sizes before deploying?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Connect the local Dynamic Web TWAIN 19.5.2 Service, scan a platen document, and click Benchmark RGB / Gray / B&W. The workbench calls ConvertToGrayScale and ConvertToBW on the real buffer and compares encoded export byte sizes side by side." }
+        },
+        {
+          "@type": "Question",
+          "name": "Are KYC documents uploaded to any cloud server in this demo?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Rendering, scanning, skew correction, redaction, OCR via OCRConnector, PDF/A-3b export and Web Crypto AES-256-GCM sealing all run locally inside your browser tab and the local Dynamic Web TWAIN Service on 127.0.0.1." }
+        }
+      ]
+    }
+    </script>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Oswald:wght@400;500&display=swap">
+    <link rel="stylesheet" href="styles.css">
+    <script src="./diagnostics.js" defer></script>
+</head>
+
+<body class="explainer-page aml-page">
+
+    <div class="demo-shell aml-shell">
+        <header class="aml-header">
+            <div class="aml-brand">
+                <img class="brand-logo" src="dynamsoft-logo-landing.svg" width="159" height="39" alt="Dynamsoft">
+                <span class="brand-divider" aria-hidden="true"></span>
+                <h1><span class="brand-tag">Free</span>3D Bank Teller Flatbed &amp; KYC Workbench</h1>
+            </div>
+            <p class="aml-subtitle">Place an ID card pair, cheque, utility bill or passport onto the 3D A4 flatbed glass,
+                simulate a half-open lid shadow, sweep the CCD optical bar, then use real Dynamic Web TWAIN 19.5.2 APIs
+                for auto-deskew, glass-border crop, <strong>permanent pixel-level PII redaction (<code>Erase()</code>)</strong>,
+                RGB/Gray/B&amp;W file-size benchmarking, local OCR and Web Crypto AES-256-GCM sealing.</p>
+        </header>
+
+        <main class="aml-app" id="app">
+            <section class="aml-stage-col">
+                <div class="aml-viewport" id="viewport">
+                    <canvas id="scene-canvas" class="aml-canvas"
+                        aria-label="3D bank teller flatbed scanner connected to teller workstation monitor"></canvas>
+                    <div class="aml-topbar">
+                        <span class="aml-chip aml-chip-mode" id="service-chip"><i aria-hidden="true"></i><span id="service-chip-label">PREVIEW MODE</span></span>
+                        <span class="aml-chip" id="scanner-meta-chip">FLATBED · 200 DPI · RGB</span>
+                        <div class="aml-cam-group" role="group" aria-label="Camera angle">
+                            <button type="button" class="aml-cam-btn is-active" data-cam="overview">Overview</button>
+                            <button type="button" class="aml-cam-btn" data-cam="platen">Platen</button>
+                            <button type="button" class="aml-cam-btn" data-cam="monitor">Monitor</button>
+                        </div>
+                        <button class="aml-icon-btn" id="snapshot-btn" type="button" title="Save 3D snapshot (PNG)">
+                            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                    </div>
+                    <div class="aml-webgl-overlay" id="webgl-lost-overlay" role="alert" hidden>
+                        <div class="aml-webgl-box">
+                            <p class="aml-jam-eyebrow">3D Display Reset</p>
+                            <h2>The 3D viewport lost its WebGL context</h2>
+                            <p>Your scanned KYC pages inside Dynamic Web TWAIN remain intact. Restore the 3D scene to continue viewing the flatbed.</p>
+                            <button type="button" class="aml-btn aml-btn-primary" id="webgl-restore-btn">Restore 3D View</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="aml-toolbar">
+                    <button type="button" class="aml-btn aml-btn-primary" id="connect-btn"><span id="connect-btn-label">Connect DWT Service</span></button>
+                    <button type="button" class="aml-btn aml-btn-accent" id="scan-platen-btn">Scan Flatbed Platen</button>
+                    <button type="button" class="aml-btn aml-btn-secondary" id="scan-device-btn" disabled>Scan Physical Device</button>
+                    <button type="button" class="aml-btn aml-btn-ghost" id="bench-btn" disabled>Benchmark RGB / Gray / B&amp;W</button>
+                    <button type="button" class="aml-btn aml-btn-ghost aml-btn-end" id="reset-btn">Reset</button>
+                </div>
+
+                <div class="aml-scorecards">
+                    <article class="aml-scorecard aml-scorecard-core">
+                        <header>
+                            <span class="sc-tag">A</span>
+                            <div><h2>Platen Optical Cleanup (DWT Core)</h2><p id="sc-core-sub">Preview mode — connect DWT Service for real SDK calls</p></div>
+                            <span class="sc-pill" id="sc-core-pill">preview</span>
+                        </header>
+                        <dl class="sc-grid">
+                            <div><dt>Buffer Pages</dt><dd id="sc-pages">0</dd></div>
+                            <div><dt>Skew Δ</dt><dd id="sc-skew">—</dd></div>
+                            <div><dt>PII Erased</dt><dd id="sc-erased">0</dd></div>
+                            <div><dt>Export Size</dt><dd id="sc-size">—</dd></div>
+                        </dl>
+                    </article>
+                    <article class="aml-scorecard aml-scorecard-addons">
+                        <header>
+                            <span class="sc-tag">B</span>
+                            <div><h2>OCR, Encryption &amp; Archive</h2><p>OCRConnector · PDF/A-3b · Web Crypto AES-256-GCM</p></div>
+                            <span class="sc-pill" id="sc-addons-pill">standby</span>
+                        </header>
+                        <dl class="sc-grid">
+                            <div><dt>Account / ID</dt><dd id="sc-id">—</dd></div>
+                            <div><dt>Amount</dt><dd id="sc-amount">—</dd></div>
+                            <div><dt>Envelope</dt><dd id="sc-env">Unsealed</dd></div>
+                            <div><dt>Uploads</dt><dd>0 B</dd></div>
+                        </dl>
+                    </article>
+                </div>
+
+                <section class="aml-workspace">
+                    <div class="aml-tabs" role="tablist">
+                        <button type="button" role="tab" class="aml-tab is-active" aria-selected="true" data-tab="viewer">DWT Buffer Viewer <span class="tab-badge" id="tab-buf-count">0</span></button>
+                        <button type="button" role="tab" class="aml-tab" aria-selected="false" data-tab="redact">PII Redaction &amp; Bit-Depth</button>
+                        <button type="button" role="tab" class="aml-tab" aria-selected="false" data-tab="trace">Live API Trace &amp; Code <span class="tab-badge" id="tab-trace-count">0</span></button>
+                    </div>
+
+                    <div id="tab-viewer" class="aml-tab-panel" role="tabpanel">
+                        <div class="aml-viewer-toolbar">
+                            <div class="vt-group">
+                                <button type="button" id="v-prev" disabled>←</button>
+                                <span id="v-pos" class="v-pos">0 / 0</span>
+                                <button type="button" id="v-next" disabled>→</button>
+                            </div>
+                            <div class="vt-group">
+                                <button type="button" id="v-deskew" disabled>Deskew</button>
+                                <button type="button" id="v-crop" disabled>Trim Border</button>
+                                <button type="button" id="v-rotate" disabled>Rotate 90°</button>
+                                <button type="button" id="v-delete" disabled>Delete</button>
+                            </div>
+                            <div class="vt-group">
+                                <button type="button" id="v-zoom-out" disabled>−</button>
+                                <output id="v-zoom-level" class="v-zoom-level">—</output>
+                                <button type="button" id="v-zoom-in" disabled>+</button>
+                                <button type="button" id="v-zoom-fit" disabled>Fit</button>
+                                <button type="button" id="v-zoom-100" disabled>100%</button>
+                            </div>
+                            <div class="vt-group vt-end">
+                                <button type="button" id="v-inspect" class="vt-action-btn" disabled title="Open full-screen high-res inspector"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5L14 14M7 5v4M5 7h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Enlarge</span></button>
+                                <button type="button" id="v-ocr" class="vt-action-btn" disabled title="Run OCRConnector on current page"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2.5 4V2.5H5M11 2.5h2.5V4M2.5 12v1.5H5M11 13.5h2.5V12M4.5 6.2h7M4.5 8.5h5.2M4.5 10.8h6.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>OCR</span></button>
+                                <button type="button" id="v-encrypt" class="vt-action-btn" disabled title="Download AES-256-GCM encrypted envelope JSON"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>AES Seal</span></button>
+                                <button type="button" id="v-export-pdfa" class="vt-action-btn" disabled title="Download current page as PDF/A-3b"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 2.5v7.5m0 0l-3-3m3 3l3-3M3 13h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>PDF/A-3b</span></button>
+                                <button type="button" id="v-export-tiff" class="vt-action-btn" disabled title="Download current page as TIFF"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 2.5v7.5m0 0l-3-3m3 3l3-3M3 13h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>TIFF</span></button>
+                            </div>
+                        </div>
+                        <div id="viewer-feedback" class="viewer-feedback" role="status" aria-live="polite" hidden></div>
+                        <div class="aml-viewer-frame">
+                            <div id="dwt-viewer" class="dwt-viewer-host" hidden></div>
+                            <div id="dwt-viewer-preview" class="dwt-viewer-preview">
+                                <div class="preview-banner"><strong>Preview Mode</strong> — Click <em>Connect DWT Service</em> to execute real <code>GetSkewAngle</code>, <code>CropAsync</code>, <code>EraseAsync</code>, <code>ConvertToGrayScale</code>, <code>ConvertToBW</code>, <code>OCRConnector</code> and <code>PDF/A-3b</code>.</div>
+                                <div id="preview-gallery" class="preview-gallery"><p class="empty-msg">Click <strong>Scan Flatbed Platen</strong> to sweep the CCD light bar across the A4 glass and inspect the captured KYC image.</p></div>
+                            </div>
+                        </div>
+                        <div id="ocr-panel" class="aml-ocr-panel" hidden>
+                            <div class="ocr-panel-head">
+                                <strong id="ocr-panel-title">OCR Result</strong>
+                                <div class="ocr-panel-actions">
+                                    <button type="button" class="aml-mini-btn" id="ocr-copy-btn">Copy Text</button>
+                                    <button type="button" class="aml-mini-btn" id="ocr-close-btn">Close</button>
+                                </div>
+                            </div>
+                            <pre id="ocr-output" class="aml-ocr-output"></pre>
+                        </div>
+                    </div>
+
+                    <div id="tab-redact" class="aml-tab-panel" role="tabpanel" hidden>
+                        <div class="redact-lab">
+                            <div class="redact-canvas-wrap">
+                                <canvas id="redact-canvas" width="850" height="1100"></canvas>
+                            </div>
+                            <div class="redact-side">
+                                <p class="panel-help">Drag directly across the document to select a sensitive PII box — or click a preset below — then run permanent pixel destruction via <strong><code>DWObject.EraseAsync()</code></strong>.</p>
+                                <div id="redact-presets" class="btn-stack"></div>
+                                <button type="button" class="aml-btn aml-btn-primary" id="apply-erase-btn" disabled>Apply Permanent Erase()</button>
+                                <button type="button" class="aml-btn aml-btn-ghost" id="clear-rect-btn">Clear Selection</button>
+                                <hr style="border:0;border-top:1px solid #e2e8f0;width:100%;margin:4px 0">
+                                <h3 style="margin:0;font-size:13px">Real Bit-Depth Byte Comparison</h3>
+                                <div class="size-bar-list">
+                                    <div class="size-bar-row"><span>RGB 24b</span><div class="size-track"><div id="bar-rgb" class="size-fill" style="width:0%;background:#3b82f6"></div></div><span id="lbl-rgb">—</span></div>
+                                    <div class="size-bar-row"><span>Gray 8b</span><div class="size-track"><div id="bar-gray" class="size-fill" style="width:0%;background:#0f9b8e"></div></div><span id="lbl-gray">—</span></div>
+                                    <div class="size-bar-row"><span>B&amp;W 1b</span><div class="size-track"><div id="bar-bw" class="size-fill" style="width:0%;background:#fe8e14"></div></div><span id="lbl-bw">—</span></div>
+                                </div>
+                                <button type="button" class="aml-mini-btn" id="tab-bench-btn" disabled>Run Bit-Depth Benchmark</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-trace" class="aml-tab-panel" role="tabpanel" hidden>
+                        <div class="trace-head">
+                            <h3>Live DWT API Trace</h3>
+                            <button type="button" class="aml-mini-btn" id="clear-trace-btn">Clear</button>
+                        </div>
+                        <div class="trace-table-wrap">
+                            <table class="trace-table">
+                                <thead><tr><th>Time</th><th>API Method</th><th>Arguments</th><th>Result</th><th>ms</th></tr></thead>
+                                <tbody id="trace-body"><tr><td colspan="5" class="empty-cell">Waiting for first scan…</td></tr></tbody>
+                            </table>
+                        </div>
+                        <div class="code-head"><h3>Generated DWT 19.5.2 Flatbed Snippet</h3><button type="button" class="aml-mini-btn" id="copy-code-btn">Copy Code</button></div>
+                        <pre class="code-block"><code id="generated-code"></code></pre>
+                    </div>
+                </section>
+
+                <p id="status" class="aml-status" role="status" aria-live="polite">Ready. Choose a KYC document, adjust its angle on the glass platen, and click <strong>Scan Flatbed Platen</strong>.</p>
+            </section>
+
+            <aside class="aml-side-col">
+                <section class="aml-panel">
+                    <div class="panel-head"><h2>1. Local DWT Service</h2><span class="state-dot" id="service-dot"></span></div>
+                    <p class="panel-help" id="service-status-text">Not connected yet. Clicking Connect talks to <code>127.0.0.1:18622/18623</code>.</p>
+                    <div class="btn-stack">
+                        <button type="button" class="aml-btn aml-btn-secondary" id="side-connect-btn">Connect / Refresh Scanners</button>
+                        <button id="diagnostics-open" type="button" class="aml-btn aml-btn-ghost" aria-haspopup="dialog" aria-controls="diagnostics-drawer" aria-expanded="false">Run environment diagnostics</button>
+                    </div>
+                    <label class="field" for="scanner-select"><span>Flatbed / Multifunction Device</span><select id="scanner-select" disabled><option value="">Connect first</option></select></label>
+                    <div class="field-row">
+                        <label class="field" for="ocr-engine"><span>OCR Engine</span><select id="ocr-engine" disabled><option value="">Connect first</option></select></label>
+                        <label class="field" for="ocr-language"><span>Language</span><select id="ocr-language" disabled></select></label>
+                    </div>
+                    <details class="mini-details">
+                        <summary>Service installer &amp; virtual scanner</summary>
+                        <p>Install Dynamic Web TWAIN Service 19.5.2 for live execution:</p>
+                        <ul class="mini-links">
+                            <li><a href="https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.msi">Windows (.msi)</a></li>
+                            <li><a href="https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.pkg">macOS (.pkg)</a></li>
+                            <li><a href="https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.deb">Linux (.deb)</a> / <a href="https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.rpm">(.rpm)</a></li>
+                        </ul>
+                    </details>
+                </section>
+
+                <section class="aml-panel">
+                    <h2>2. Platen Placement</h2>
+                    <label class="field" for="doc-select"><span>KYC Document on Glass</span>
+                        <select id="doc-select">
+                            <option value="id-pair" selected>ID Card (Front + Back Side-by-Side)</option>
+                            <option value="cheque">Personal Bank Cheque ($3,450.00)</option>
+                            <option value="utility">Utility Bill (Proof of Address)</option>
+                            <option value="passport">Passport Bio Page (MRZ)</option>
+                        </select>
+                    </label>
+                    <label class="slider-field" for="angle-slider"><span>Placement Rotation <strong id="angle-val">3.5°</strong></span><input id="angle-slider" type="range" min="-12" max="12" step="0.5" value="3.5"></label>
+                    <label class="slider-field" for="ox-slider"><span>Horizontal Offset X <strong id="ox-val">0 px</strong></span><input id="ox-slider" type="range" min="-90" max="90" step="5" value="0"></label>
+                    <label class="slider-field" for="oy-slider"><span>Vertical Offset Y <strong id="oy-val">-40 px</strong></span><input id="oy-slider" type="range" min="-100" max="100" step="5" value="-40"></label>
+                    <label class="check"><input type="checkbox" id="opt-lid-open"> Half-open lid (dark ambient border shadow)</label>
+                </section>
+
+                <section class="aml-panel">
+                    <h2>3. Capture Settings</h2>
+                    <div class="field-row">
+                        <label class="field" for="dpi-select"><span>Resolution</span>
+                            <select id="dpi-select">
+                                <option value="150">150 DPI</option>
+                                <option value="200" selected>200 DPI</option>
+                                <option value="300">300 DPI</option>
+                                <option value="600">600 DPI</option>
+                            </select>
+                        </label>
+                        <label class="field" for="color-select"><span>Color Mode</span>
+                            <select id="color-select">
+                                <option value="2" selected>RGB 24-bit</option>
+                                <option value="1">Grayscale 8-bit</option>
+                                <option value="0">B&amp;W 1-bit</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="check-group">
+                        <label class="check"><input type="checkbox" id="opt-deskew" checked> Auto-deskew (<code>GetSkewAngle</code> + <code>Rotate</code>)</label>
+                        <label class="check"><input type="checkbox" id="opt-autocrop"> Trim glass border (<code>CropAsync</code>)</label>
+                        <label class="check"><input type="checkbox" id="opt-ocr" checked> Auto-OCR extract (<code>OCRConnector</code>)</label>
+                    </div>
+                </section>
+            </aside>
+        </main>
+
+        <footer class="demo-footer">
+            <p>Built with <a href="https://www.dynamsoft.com/web-twain/overview/" data-demo-cta="web-twain">Dynamic Web TWAIN 19.5.2</a>,
+                <a href="https://threejs.org/" data-demo-cta="three">Three.js</a>,
+                <a href="https://github.com/metafloor/bwip-js" data-demo-cta="bwip-js">bwip-js</a> and Web Crypto API.
+                Self-hosting requires your own
+                <a href="https://www.dynamsoft.com/customer/license/trialLicense/?product=dwt" target="_blank" rel="noopener">Dynamsoft license</a>.</p>
+        </footer>
+    </div>
+
+    <div id="lightbox" class="aml-lightbox" role="dialog" aria-modal="true" hidden>
+        <div class="lb-header">
+            <div class="lb-info"><h2 id="lb-title">Document Preview</h2><p id="lb-meta">—</p></div>
+            <div class="lb-controls">
+                <div class="lb-group">
+                    <button type="button" id="lb-zoom-out">−</button>
+                    <output id="lb-zoom-level" class="lb-zoom-level">100%</output>
+                    <button type="button" id="lb-zoom-in">+</button>
+                    <button type="button" id="lb-zoom-fit">Fit</button>
+                    <button type="button" id="lb-zoom-100">100%</button>
+                    <button type="button" id="lb-zoom-200">200%</button>
+                </div>
+                <div class="lb-group">
+                    <button type="button" id="lb-download">Download PNG</button>
+                    <button type="button" id="lb-close" class="lb-close" aria-label="Close">×</button>
+                </div>
+            </div>
+        </div>
+        <div id="lb-stage" class="lb-stage"><img id="lb-img" alt="Enlarged KYC scan" draggable="false"></div>
+        <div class="lb-footer">Mouse wheel or +/− to zoom · Drag to pan · Esc to close</div>
+    </div>
+
+    <div class="aml-toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/" } }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bwip-js@4.11.4/dist/bwip-js-min.js"></script>
+    <script type="module" src="app.js"></script>
+</body>
+
+</html>

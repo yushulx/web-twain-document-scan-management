@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DWT 19.5.2 PDF/A-3b &amp; EraseAsync() Redaction</title>
+  <script src="https://unpkg.com/dwt@19.5.2/dist/dynamsoft.webtwain.min.js"></script>
+</head>
+<body>
+  <h1>PDF/A-3b &amp; Permanent PII Redaction</h1>
+  <input id="licenseKey" placeholder="DWT product key" size="40">
+  <button id="scanBtn">Scan Page</button>
+  <button id="redactBtn">Erase Header PII</button>
+  <button id="exportBtn">Export PDF/A-3b Layer</button>
+  <p id="status"></p>
+  <div id="dwt-viewer"></div>
+  <script src="app.js"></script>
+</body>
+</html>

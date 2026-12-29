@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Free Online 3D ADF Mailroom &amp; Claims Sorting Lab | Dynamsoft Codepool Demo</title>
+    <meta name="description"
+        content="Interactive 3D high-speed duplex ADF mailroom simulator powered by Dynamic Web TWAIN 19.5.2. Feed skewed insurance claim packets with real barcodes, blank duplex backs, bleed-through and paper jams into a virtual 3D scanner or your physical scanner, and run real GetSkewAngle, IsBlankImageAsync, Addon.BarcodeReader, TagImages, OCRConnector and PDF/A-3b pipelines locally.">
+    <link rel="canonical" href="https://www.dynamsoft.com/codepool/demos/adf-mailroom-sorting-simulator/">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Free Online 3D ADF Mailroom &amp; Claims Sorting Lab | Dynamsoft Codepool Demo">
+    <meta property="og:description"
+        content="Playable 3D high-speed duplex ADF scanner simulator connected to real Dynamic Web TWAIN 19.5.2 APIs: deskew, blank-page detection, barcode case separation, tagging, local OCR and PDF/A-3b export.">
+    <meta property="og:url" content="https://www.dynamsoft.com/codepool/demos/adf-mailroom-sorting-simulator/">
+    <meta property="og:image" content="https://www.dynamsoft.com/codepool/demos/adf-mailroom-sorting-simulator/thumbnail.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Free Online 3D ADF Mailroom & Claims Sorting Lab",
+      "url": "https://www.dynamsoft.com/codepool/demos/adf-mailroom-sorting-simulator/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Windows, macOS, Linux (desktop browser)",
+      "browserRequirements": "Requires a modern desktop browser with WebGL 2. Live scanning and SDK processing require the Dynamic Web TWAIN 19.5.2 local service.",
+      "description": "A playable 3D high-speed duplex ADF scanner and insurance claims mailroom workstation connected to Dynamic Web TWAIN 19.5.2. Feed skewed multi-case stacks with real Code 128 and QR separator barcodes, blank duplex backs, paper bleed-through, thermal fade and simulated paper jams — or acquire directly from a physical or virtual TWAIN/WIA/ICA/SANE/eSCL scanner.",
+      "featureList": [
+        "Procedural 3D duplex ADF scanner with translucent acrylic cover, spinning rollers, dual CIS light bars and physical output catch tray",
+        "USB-3 cable data pulse animation feeding a 3D widescreen operator workstation monitor with digital case folders",
+        "Real Code 128 and QR separator cover sheets generated with bwip-js and decoded by Addon.BarcodeReader",
+        "Live Dynamic Web TWAIN 19.5.2 pipeline: IsBlankImageAsync, GetSkewAngle + Rotate, TagImages, FilterImagesByTag, OCRConnector and PDF/A-3b export",
+        "Dual input paths: LoadImageFromBinary from virtual 3D sheets or AcquireImageAsync from physical/virtual scanners",
+        "Full-viewport high-resolution document inspector lightbox with wheel zoom and drag-to-pan",
+        "Live API Trace table and generated runnable JavaScript pipeline snippet"
+      ],
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "description": "Free to use on dynamsoft.com/codepool — hosted pages activate a domain-bound license automatically. Self-hosting requires your own Dynamsoft license."
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Dynamsoft",
+        "url": "https://www.dynamsoft.com/"
+      }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Codepool", "item": "https://www.dynamsoft.com/codepool/" },
+        { "@type": "ListItem", "position": 2, "name": "Demos", "item": "https://www.dynamsoft.com/codepool/demos/" },
+        { "@type": "ListItem", "position": 3, "name": "Free Online 3D ADF Mailroom & Claims Sorting Lab", "item": "https://www.dynamsoft.com/codepool/demos/adf-mailroom-sorting-simulator/" }
+      ]
+    }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Oswald:wght@400;500&display=swap">
+    <link rel="stylesheet" href="styles.css">
+    <script src="./license-guard.js"></script>
+    <script src="./diagnostics.js" defer></script>
+</head>
+
+<body class="explainer-page aml-page">
+
+    <div class="demo-shell aml-shell">
+        <header class="aml-header">
+            <div class="aml-brand">
+                <img class="brand-logo" src="dynamsoft-logo-landing.svg" width="159" height="39" alt="Dynamsoft">
+                <span class="brand-divider" aria-hidden="true"></span>
+                <h1><span class="brand-tag">Free</span>3D ADF Mailroom &amp; Claims Sorting Lab</h1>
+            </div>
+            <p class="aml-subtitle">Feed a mixed insurance-claims stack through a procedural 3D high-speed duplex ADF scanner
+                — or pull directly from a real TWAIN/WIA/ICA/SANE/eSCL device — and watch Dynamic Web TWAIN 19.5.2 run
+                blank-page removal, skew correction, barcode case separation, tagging, local OCR and archival PDF/A-3b export
+                entirely on your workstation.</p>
+        </header>
+
+        <main class="aml-app" id="app">
+            <!-- ============================ LEFT STAGE ============================ -->
+            <section class="aml-stage-col" aria-label="3D ADF scanner and DWT workspace">
+                <div class="aml-viewport" id="viewport">
+                    <canvas id="scene-canvas" class="aml-canvas"
+                        aria-label="3D high-speed duplex ADF mailroom scanner connected via USB-3 to a widescreen operator workstation monitor"></canvas>
+
+                    <div class="aml-topbar">
+                        <span class="aml-chip aml-chip-mode" id="service-chip">
+                            <i aria-hidden="true"></i>
+                            <span id="service-chip-label">PREVIEW MODE</span>
+                        </span>
+                        <span class="aml-chip aml-chip-meta" id="scanner-meta-chip">60 PPM · DUPLEX · 200 DPI</span>
+                        <span class="aml-chip aml-chip-progress" id="progress-chip">0 / 9 sheets</span>
+                        <div class="aml-cam-group" role="group" aria-label="Camera angle">
+                            <button type="button" class="aml-cam-btn is-active" data-cam="overview">Overview</button>
+                            <button type="button" class="aml-cam-btn" data-cam="optics">Optics</button>
+                            <button type="button" class="aml-cam-btn" data-cam="monitor">Monitor</button>
+                        </div>
+                        <button class="aml-icon-btn" id="snapshot-btn" type="button"
+                            aria-label="Export 3D viewport snapshot" title="Export 3D scene snapshot (PNG)">
+                            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                                <path d="M12 4v10m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </button>
+                        <button class="aml-icon-btn" id="fullscreen-btn" type="button"
+                            aria-label="Enter fullscreen" aria-pressed="false" title="Enter fullscreen">
+                            <svg class="icon-expand" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                                <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <svg class="icon-collapse" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                                <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Dual CIS Live Feed HUD -->
+                    <div class="aml-cis-hud" aria-label="Dual CIS live sensor feeds">
+                        <figure class="aml-cis-card" id="cis-front-card" role="button" tabindex="0"
+                            title="Click to inspect full-size Front CIS scan" aria-label="Inspect latest Front CIS scan">
+                            <canvas id="cis-front-canvas" width="96" height="124"></canvas>
+                            <figcaption><i class="dot-front"></i>Front CIS</figcaption>
+                        </figure>
+                        <figure class="aml-cis-card" id="cis-back-card" role="button" tabindex="0"
+                            title="Click to inspect full-size Back CIS scan" aria-label="Inspect latest Back CIS scan">
+                            <canvas id="cis-back-canvas" width="96" height="124"></canvas>
+                            <figcaption><i class="dot-back"></i>Back CIS</figcaption>
+                        </figure>
+                    </div>
+
+                    <!-- WebGL Context Lost Recovery Overlay -->
+                    <div class="aml-webgl-overlay" id="webgl-lost-overlay" role="alert" hidden>
+                        <div class="aml-webgl-box">
+                            <p class="aml-jam-eyebrow">3D Display Reset</p>
+                            <h2>The 3D viewport lost its WebGL context</h2>
+                            <p>Your scanned pages inside Dynamic Web TWAIN and all sorted claim cases remain intact. Restore the 3D scene to continue viewing the scanner.</p>
+                            <button type="button" class="aml-btn aml-btn-primary" id="webgl-restore-btn">Restore 3D View</button>
+                        </div>
+                    </div>
+
+                    <!-- Paper Jam Recovery Overlay -->
+                    <div class="aml-jam-overlay" id="jam-overlay" role="alertdialog" aria-labelledby="jam-title" hidden>
+                        <div class="aml-jam-box">
+                            <p class="aml-jam-eyebrow">Simulated Hardware Fault</p>
+                            <h2 id="jam-title">Double-Feed Paper Jam at Sheet #<span id="jam-sheet-no">4</span></h2>
+                            <p id="jam-desc">Pages scanned from previous sheets remain safely buffered inside Dynamic Web TWAIN. Clear the buckled sheet to resume the batch without losing a single page.</p>
+                            <button type="button" class="aml-btn aml-btn-primary" id="jam-clear-btn">Clear Jam &amp; Resume Batch</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Primary Action Bar -->
+                <div class="aml-toolbar">
+                    <button type="button" class="aml-btn aml-btn-primary" id="connect-btn">
+                        <span id="connect-btn-label">Connect DWT Service</span>
+                    </button>
+                    <button type="button" class="aml-btn aml-btn-accent" id="feed-btn">
+                        <span id="feed-btn-label">Feed 3D Stack</span>
+                    </button>
+                    <button type="button" class="aml-btn aml-btn-secondary" id="scan-device-btn" disabled>
+                        Scan Device
+                    </button>
+                    <button type="button" class="aml-btn aml-btn-ghost" id="pause-btn" disabled>Pause</button>
+                    <button type="button" class="aml-btn aml-btn-ghost aml-btn-end" id="reset-btn">Reset</button>
+                </div>
+
+                <!-- Ground-Truth vs DWT Scorecards -->
+                <div class="aml-scorecards">
+                    <article class="aml-scorecard aml-scorecard-core">
+                        <header>
+                            <span class="sc-tag">A</span>
+                            <div>
+                                <h2>Optical Cleanup (DWT Core)</h2>
+                                <p id="sc-core-sub">Preview mode — connect DWT Service for real SDK scoring</p>
+                            </div>
+                            <span class="sc-pill" id="sc-core-pill">standby</span>
+                        </header>
+                        <dl class="sc-grid">
+                            <div>
+                                <dt>Captured / Kept</dt>
+                                <dd id="sc-pages">0 / 0</dd>
+                            </div>
+                            <div>
+                                <dt>Blank Backs Dropped</dt>
+                                <dd id="sc-blanks">0 / 0</dd>
+                            </div>
+                            <div>
+                                <dt>Deskew Mean Δ</dt>
+                                <dd id="sc-skew">—</dd>
+                            </div>
+                            <div>
+                                <dt>Avg DWT Latency</dt>
+                                <dd id="sc-latency">—</dd>
+                            </div>
+                        </dl>
+                    </article>
+                    <article class="aml-scorecard aml-scorecard-addons">
+                        <header>
+                            <span class="sc-tag">B</span>
+                            <div>
+                                <h2>Routing, OCR &amp; Archive (Add-ons)</h2>
+                                <p id="sc-addons-sub">Addon.BarcodeReader · TagImages · OCRConnector · PDF/A-3b</p>
+                            </div>
+                            <span class="sc-pill" id="sc-addons-pill">standby</span>
+                        </header>
+                        <dl class="sc-grid">
+                            <div>
+                                <dt>Cases Split</dt>
+                                <dd id="sc-cases">0</dd>
+                            </div>
+                            <div>
+                                <dt>Barcodes Read</dt>
+                                <dd id="sc-barcodes">0</dd>
+                            </div>
+                            <div>
+                                <dt>OCR Fields</dt>
+                                <dd id="sc-ocr-fields">0</dd>
+                            </div>
+                            <div>
+                                <dt>Archive Output</dt>
+                                <dd id="sc-archive">PDF/A-3b</dd>
+                            </div>
+                        </dl>
+                    </article>
+                </div>
+
+                <!-- Interactive DWT Workspace Tabs -->
+                <section class="aml-workspace" aria-label="DWT Buffer, Cases and Trace">
+                    <div class="aml-tabs" role="tablist">
+                        <button type="button" role="tab" class="aml-tab is-active" aria-selected="true"
+                            aria-controls="tab-viewer" data-tab="viewer">
+                            DWT Buffer Viewer <span class="tab-badge" id="tab-buffer-count">0</span>
+                        </button>
+                        <button type="button" role="tab" class="aml-tab" aria-selected="false"
+                            aria-controls="tab-cases" data-tab="cases">
+                            Sorted Claim Cases <span class="tab-badge" id="tab-cases-count">0</span>
+                        </button>
+                        <button type="button" role="tab" class="aml-tab" aria-selected="false"
+                            aria-controls="tab-trace" data-tab="trace">
+                            Live API Trace &amp; Code <span class="tab-badge" id="tab-trace-count">0</span>
+                        </button>
+                    </div>
+
+                    <!-- Tab 1: Visible by default so DWObject.Viewer always binds to a visible container -->
+                    <div id="tab-viewer" class="aml-tab-panel" role="tabpanel">
+                        <div class="aml-tag-bar" id="tag-bar" role="group" aria-label="Filter buffer by DWT tag">
+                            <span class="tag-label">Tag Filter:</span>
+                            <button type="button" class="tag-chip is-active" data-tag="">All</button>
+                            <button type="button" class="tag-chip" data-tag="CLM-1042">CLM-1042</button>
+                            <button type="button" class="tag-chip" data-tag="CLM-2088">CLM-2088</button>
+                            <button type="button" class="tag-chip" data-tag="CLM-3195">CLM-3195</button>
+                            <button type="button" class="tag-chip" data-tag="SEPARATOR">SEPARATOR</button>
+                            <button type="button" class="tag-chip" data-tag="UNCLASSIFIED">UNCLASSIFIED</button>
+                        </div>
+
+                        <div class="aml-viewer-toolbar">
+                            <div class="vt-group">
+                                <button type="button" id="v-prev" disabled title="Previous page">←</button>
+                                <span id="v-pos" class="v-pos">0 / 0</span>
+                                <button type="button" id="v-next" disabled title="Next page">→</button>
+                            </div>
+                            <div class="vt-group">
+                                <button type="button" id="v-rotate" disabled title="Rotate current page 90° right">Rotate 90°</button>
+                                <button type="button" id="v-delete" disabled title="Delete current page">Delete</button>
+                            </div>
+                            <div class="vt-group">
+                                <button type="button" id="v-zoom-out" disabled title="Zoom out">−</button>
+                                <output id="v-zoom-level" class="v-zoom-level" aria-label="Viewer zoom">—</output>
+                                <button type="button" id="v-zoom-in" disabled title="Zoom in">+</button>
+                                <button type="button" id="v-zoom-fit" disabled title="Fit to viewer">Fit</button>
+                                <button type="button" id="v-zoom-100" disabled title="Actual size">100%</button>
+                            </div>
+                            <div class="vt-group vt-end">
+                                <button type="button" id="v-inspect" class="vt-action-btn" disabled
+                                    title="Open full-screen high-res inspector (zoom &amp; pan)">
+                                    <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5L14 14M7 5v4M5 7h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                                    <span class="btn-label">Enlarge</span>
+                                </button>
+                                <button type="button" id="v-ocr" class="vt-action-btn" disabled title="Run OCRConnector on current page">
+                                    <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2.5 4V2.5H5M11 2.5h2.5V4M2.5 12v1.5H5M11 13.5h2.5V12M4.5 6.2h7M4.5 8.5h5.2M4.5 10.8h6.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                                    <span class="btn-label">OCR Page</span>
+                                </button>
+                                <button type="button" id="v-export-pdfa" class="vt-action-btn vt-dl-btn" disabled title="Download all buffered pages as PDF/A-3b">
+                                    <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 2.5v7.5m0 0l-3-3m3 3l3-3M3 13h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                    <span class="btn-label">PDF/A-3b</span>
+                                </button>
+                                <button type="button" id="v-export-tiff" class="vt-action-btn vt-dl-btn" disabled title="Download all buffered pages as multi-page TIFF">
+                                    <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 2.5v7.5m0 0l-3-3m3 3l3-3M3 13h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                    <span class="btn-label">TIFF</span>
+                                </button>
+                                <button type="button" id="v-export-png" class="vt-action-btn vt-dl-btn" disabled title="Download current page as PNG">
+                                    <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 2.5v7.5m0 0l-3-3m3 3l3-3M3 13h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                    <span class="btn-label">PNG</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="viewer-feedback" class="viewer-feedback" role="status" aria-live="polite" hidden></div>
+
+                        <div class="aml-viewer-frame">
+                            <div id="dwt-viewer" class="dwt-viewer-host" hidden></div>
+                            <div id="dwt-viewer-preview" class="dwt-viewer-preview">
+                                <div class="preview-banner">
+                                    <strong>Preview Mode</strong> — Click <em>Connect DWT Service</em> to execute real
+                                    <code>GetSkewAngle</code>, <code>IsBlankImageAsync</code>,
+                                    <code>Addon.BarcodeReader</code>, <code>OCRConnector</code> and <code>PDF/A-3b</code>
+                                    calls inside Dynamic Web TWAIN 19.5.2.
+                                </div>
+                                <div id="preview-gallery" class="preview-gallery">
+                                    <p class="empty-msg">Click <strong>Feed 3D Stack</strong> to animate the claims packet through the duplex ADF scanner, or connect your local Dynamic Web TWAIN Service first.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="ocr-panel" class="aml-ocr-panel" hidden>
+                            <div class="ocr-panel-head">
+                                <strong id="ocr-panel-title">OCR Result</strong>
+                                <div class="ocr-panel-actions">
+                                    <button type="button" class="aml-mini-btn" id="ocr-copy-btn">Copy Text</button>
+                                    <button type="button" class="aml-mini-btn" id="ocr-close-btn">Close</button>
+                                </div>
+                            </div>
+                            <pre id="ocr-output" class="aml-ocr-output"></pre>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Sorted Claim Cases -->
+                    <div id="tab-cases" class="aml-tab-panel" role="tabpanel" hidden>
+                        <div id="cases-container" class="aml-cases-grid">
+                            <p class="empty-msg">No claim cases sorted yet. Feed the 3D stack or scan from a device to populate case folders.</p>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Live API Trace & Generated Code -->
+                    <div id="tab-trace" class="aml-tab-panel" role="tabpanel" hidden>
+                        <div class="trace-head">
+                            <h3>Live DWT API Trace</h3>
+                            <div class="trace-actions">
+                                <label class="check-inline"><input type="checkbox" id="trace-filter-live"> Hide preview rows</label>
+                                <button type="button" class="aml-mini-btn" id="export-session-btn">Export Session JSON</button>
+                                <button type="button" class="aml-mini-btn" id="clear-trace-btn">Clear</button>
+                            </div>
+                        </div>
+                        <div class="trace-table-wrap">
+                            <table class="trace-table">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>API Method</th>
+                                        <th>Arguments</th>
+                                        <th>Result</th>
+                                        <th>ms</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="trace-body">
+                                    <tr><td colspan="5" class="empty-cell">Waiting for first scan or DWT connection…</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="code-head">
+                            <h3>Generated Dynamic Web TWAIN 19.5.2 Pipeline</h3>
+                            <button type="button" class="aml-mini-btn" id="copy-code-btn">Copy Code</button>
+                        </div>
+                        <pre class="code-block"><code id="generated-code"></code></pre>
+                    </div>
+                </section>
+
+                <p id="status" class="aml-status" role="status" aria-live="polite">
+                    Ready. Drag inside the 3D scene to orbit, click <strong>Feed 3D Stack</strong> to preview instantly, or click <strong>Connect DWT Service</strong> to run live Dynamic Web TWAIN 19.5.2 processing.
+                </p>
+            </section>
+
+            <!-- ============================ RIGHT SIDEBAR ============================ -->
+            <aside class="aml-side-col" aria-label="Scanner controls and hopper stack">
+                <!-- Card 1: Local DWT Service -->
+                <section class="aml-panel">
+                    <div class="panel-head">
+                        <h2>1. Local DWT Service</h2>
+                        <span class="state-dot" id="service-dot"></span>
+                    </div>
+                    <p class="panel-help" id="service-status-text">Not connected yet. Clicking Connect talks to <code>127.0.0.1:18622/18623</code>.</p>
+                    <div class="btn-stack">
+                        <button type="button" class="aml-btn aml-btn-secondary" id="side-connect-btn">Connect / Refresh Scanners</button>
+                        <button id="diagnostics-open" type="button" class="aml-btn aml-btn-ghost"
+                            aria-haspopup="dialog" aria-controls="diagnostics-drawer" aria-expanded="false">Run environment diagnostics</button>
+                    </div>
+
+                    <label class="field" for="scanner-select">
+                        <span>Physical / Virtual Scanner</span>
+                        <select id="scanner-select" disabled>
+                            <option value="">Connect to detect scanners</option>
+                        </select>
+                    </label>
+
+                    <div class="field-row">
+                        <label class="field" for="ocr-engine">
+                            <span>OCR Engine</span>
+                            <select id="ocr-engine" disabled>
+                                <option value="">Connect first</option>
+                            </select>
+                        </label>
+                        <label class="field" for="ocr-language">
+                            <span>Language</span>
+                            <select id="ocr-language" disabled></select>
+                        </label>
+                    </div>
+
+                    <details class="mini-details">
+                        <summary>Service installer &amp; virtual scanner</summary>
+                        <p>Install Dynamic Web TWAIN Service 19.5.2 for live execution:</p>
+                        <ul class="mini-links">
+                            <li><a href="https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.msi">Windows (.msi)</a></li>
+                            <li><a href="https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.pkg">macOS (.pkg)</a></li>
+                            <li><a href="https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.deb">Linux (.deb)</a> / <a href="https://unpkg.com/dwt@19.5.2/dist/dist/DynamicWebTWAINServiceSetup.rpm">(.rpm)</a></li>
+                        </ul>
+                        <p>No physical ADF scanner? Install <a href="https://github.com/yushulx/virtual-scanner/releases/tag/v1.0.7" target="_blank" rel="noopener">virtual-scanner v1.0.7</a>.</p>
+                    </details>
+                </section>
+
+                <!-- Card 2: Hopper Stack -->
+                <section class="aml-panel">
+                    <div class="panel-head">
+                        <h2>2. Claims Hopper Stack</h2>
+                        <span class="mini-pill" id="stack-count-pill">9 sheets</span>
+                    </div>
+                    <label class="field" for="preset-select">
+                        <span>Scenario Preset</span>
+                        <select id="preset-select">
+                            <option value="mixed-claims" selected>Mixed Claims Batch — 3 Cases (9 sheets)</option>
+                            <option value="bleed-stress">Bleed-Through Blank Detection Stress (5 sheets)</option>
+                            <option value="skew-jam">High-Skew &amp; Mid-Batch Jam Recovery (7 sheets)</option>
+                        </select>
+                    </label>
+                    <p class="panel-help" id="preset-desc"></p>
+                    <ul id="stack-list" class="stack-list" aria-label="Sheets in ADF input hopper"></ul>
+                    <div class="btn-row">
+                        <button type="button" class="aml-mini-btn" id="add-case-btn">+ Add Claim Case</button>
+                        <button type="button" class="aml-mini-btn" id="reset-stack-btn">Reset Stack</button>
+                    </div>
+                </section>
+
+                <!-- Card 3: Scanner & Paper Physics -->
+                <section class="aml-panel aml-panel-grow">
+                    <h2>3. Scanner &amp; Paper Physics</h2>
+
+                    <div class="field-row">
+                        <label class="field" for="dpi-select">
+                            <span>Resolution</span>
+                            <select id="dpi-select">
+                                <option value="150">150 DPI</option>
+                                <option value="200" selected>200 DPI</option>
+                                <option value="300">300 DPI</option>
+                            </select>
+                        </label>
+                        <label class="field" for="color-select">
+                            <span>Color Mode</span>
+                            <select id="color-select">
+                                <option value="2" selected>RGB Color</option>
+                                <option value="1">Grayscale 8-bit</option>
+                                <option value="0">B&amp;W 1-bit</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <label class="slider-field" for="ppm-slider">
+                        <span>ADF Feed Speed <strong id="ppm-val">60 PPM</strong></span>
+                        <input id="ppm-slider" type="range" min="20" max="100" step="5" value="60">
+                    </label>
+                    <label class="slider-field" for="skew-slider">
+                        <span>Feed Skew Jitter <strong id="skew-val">±2.8°</strong></span>
+                        <input id="skew-slider" type="range" min="0" max="7" step="0.2" value="2.8">
+                    </label>
+                    <label class="slider-field" for="bleed-slider">
+                        <span>Paper Bleed-Through <strong id="bleed-val">0%</strong></span>
+                        <input id="bleed-slider" type="range" min="0" max="100" step="5" value="0">
+                    </label>
+                    <label class="slider-field" for="fade-slider">
+                        <span>Thermal Receipt Fade <strong id="fade-val">20%</strong></span>
+                        <input id="fade-slider" type="range" min="0" max="100" step="5" value="20">
+                    </label>
+
+                    <div class="check-group">
+                        <label class="check"><input type="checkbox" id="opt-duplex" checked> Duplex (scan front &amp; back)</label>
+                        <label class="check"><input type="checkbox" id="opt-deskew" checked> Auto-deskew (<code>GetSkewAngle</code> + <code>Rotate</code>)</label>
+                        <label class="check"><input type="checkbox" id="opt-blank" checked> Drop blanks (<code>IsBlankImageAsync</code>)</label>
+                        <label class="check"><input type="checkbox" id="opt-barcode" checked> Split cases (<code>Addon.BarcodeReader</code>)</label>
+                        <label class="check"><input type="checkbox" id="opt-exclude-sep" checked> Exclude separator covers from PDF/A</label>
+                        <label class="check"><input type="checkbox" id="opt-ocr" checked> Auto-OCR extract (<code>OCRConnector</code>)</label>
+                        <label class="check"><input type="checkbox" id="opt-jam"> Inject double-feed jam (Sheet #4)</label>
+                        <label class="check"><input type="checkbox" id="opt-upside"> Feed pharmacy receipt 180° inverted</label>
+                    </div>
+                </section>
+            </aside>
+        </main>
+
+        <footer class="demo-footer">
+            <p>
+                Built with
+                <a href="https://www.dynamsoft.com/web-twain/overview/" data-demo-cta="web-twain">Dynamic Web TWAIN 19.5.2</a>,
+                <a href="https://threejs.org/" data-demo-cta="three">Three.js</a> and
+                <a href="https://github.com/metafloor/bwip-js" data-demo-cta="bwip-js">bwip-js</a>.
+                Self-hosting requires your own
+                <a href="https://www.dynamsoft.com/customer/license/trialLicense/?product=dwt" target="_blank" rel="noopener">Dynamsoft license</a>.
+            </p>
+        </footer>
+    </div>
+
+    <!-- Full-Viewport High-Res Document Inspector Lightbox -->
+    <div id="lightbox" class="aml-lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title" hidden>
+        <div class="lb-header">
+            <div class="lb-info">
+                <h2 id="lb-title">Document Preview</h2>
+                <p id="lb-meta">—</p>
+            </div>
+            <div class="lb-controls">
+                <div class="lb-group">
+                    <button type="button" id="lb-prev" title="Previous page (←)">←</button>
+                    <button type="button" id="lb-next" title="Next page (→)">→</button>
+                </div>
+                <div class="lb-group">
+                    <button type="button" id="lb-zoom-out" title="Zoom out (-)">−</button>
+                    <output id="lb-zoom-level" class="lb-zoom-level" aria-label="Zoom percentage">100%</output>
+                    <button type="button" id="lb-zoom-in" title="Zoom in (+)">+</button>
+                    <button type="button" id="lb-zoom-fit" title="Fit to viewport (0)">Fit</button>
+                    <button type="button" id="lb-zoom-100" title="Actual pixels (1)">100%</button>
+                    <button type="button" id="lb-zoom-200" title="200% zoom">200%</button>
+                </div>
+                <div class="lb-group">
+                    <button type="button" id="lb-download" title="Download this page as PNG">Download PNG</button>
+                    <button type="button" id="lb-close" class="lb-close" aria-label="Close inspector" title="Close (Esc)">×</button>
+                </div>
+            </div>
+        </div>
+        <div id="lb-stage" class="lb-stage">
+            <img id="lb-img" alt="Enlarged scanned page preview" draggable="false">
+            <div id="lb-loading" class="lb-loading" hidden>Loading full-resolution image…</div>
+        </div>
+        <div class="lb-footer">Mouse wheel or +/− to zoom · Drag to pan · ←/→ to switch pages · Esc to close</div>
+    </div>
+
+    <div class="aml-toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+      }
+    }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bwip-js@4.11.4/dist/bwip-js-min.js"></script>
+    <script type="module" src="app.js"></script>
+</body>
+
+</html>
