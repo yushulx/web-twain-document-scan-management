@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>eSCL Network Scanner (Dynamic Web TWAIN 19.5.2 — JS SDK &amp; REST API)</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 20px; background: #f6f8fa; color: #1f2933; }
+    .panel { max-width: 960px; margin: 0 auto; background: #fff; border: 1px solid #d9e2ec; border-radius: 10px; padding: 20px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+    input, select, button { font-size: 14px; padding: 8px 10px; border-radius: 6px; border: 1px solid #bcccdc; }
+    button { background: #fe8e14; color: #1f1f21; border-color: #fe8e14; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #fff; color: #306877; border-color: #306877; }
+    #status { color: #306877; font-size: 14px; min-height: 20px; }
+    #viewer { min-height: 360px; border: 1px solid #e4e7eb; border-radius: 8px; padding: 10px; background: #fafbfc; overflow: auto; }
+    #viewer img { max-width: 100%; max-height: 460px; display: block; margin: 0 auto 10px; }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <h1>eSCL Network Scanner (DWT 19.5.2)</h1>
+    <p>Switch between the <strong>JavaScript SDK</strong> (browser viewer + <code>GetDevicesAsync</code>) and the <strong>REST API</strong> (<code>GET /api/device/scanners?type=0x200</code>).</p>
+
+    <div class="row">
+      <label>Mode:
+        <select id="mode">
+          <option value="js">JS SDK (dwt@19.5.2)</option>
+          <option value="rest">REST API (/api/)</option>
+        </select>
+      </label>
+      <input id="serviceHost" type="url" value="http://127.0.0.1:18622" placeholder="REST Service URL" style="min-width: 210px;">
+      <input id="licenseKey" type="text" placeholder="DWT product key" style="flex: 1; min-width: 200px;">
+      <input id="accessToken" type="password" placeholder="Optional Bearer token">
+    </div>
+
+    <div class="row">
+      <button id="discoverBtn" type="button">Discover eSCL / TWAIN Scanners</button>
+      <select id="sources" style="min-width: 220px;"></select>
+      <label><input id="esclOnly" type="checkbox" checked> eSCL only (0x200)</label>
+      <label><input id="useFeeder" type="checkbox"> ADF</label>
+      <select id="resolution">
+        <option value="150">150 DPI</option>
+        <option value="200" selected>200 DPI</option>
+        <option value="300">300 DPI</option>
+      </select>
+      <button id="scanBtn" type="button">Scan</button>
+    </div>
+
+    <p id="status" role="status" aria-live="polite"></p>
+    <div id="viewer"></div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/dwt@19.5.2/dist/dynamsoft.webtwain.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

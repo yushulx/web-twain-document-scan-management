@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MAUI WebView Document Scanner (DWT 19.5.2 REST API)</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 20px; color: #1f2933; background: #f7f9fb; }
+    .card { max-width: 920px; margin: 0 auto; background: #fff; border: 1px solid #d9e2ec; border-radius: 10px; padding: 20px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+    input, select, button { font-size: 14px; padding: 8px 10px; border-radius: 6px; border: 1px solid #bcccdc; }
+    button { background: #fe8e14; color: #1f1f21; border-color: #fe8e14; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    #status { font-size: 14px; color: #306877; min-height: 20px; }
+    .preview { margin-top: 12px; border: 1px solid #e4e7eb; border-radius: 8px; padding: 12px; min-height: 240px; text-align: center; background: #fafbfc; }
+    .preview img { max-width: 100%; max-height: 460px; }
+    .thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .thumbs img { width: 88px; height: 112px; object-fit: cover; border: 2px solid transparent; border-radius: 4px; cursor: pointer; }
+    .thumbs img.active { border-color: #fe8e14; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>MAUI WebView Document Scanner</h1>
+    <p>Uses Dynamic Web TWAIN 19.5.2 standard REST endpoints (<code>/api/device/scanners</code> and <code>/api/device/scanners/jobs</code>).</p>
+
+    <div class="row">
+      <input id="serviceHost" type="url" value="http://127.0.0.1:18622" aria-label="Service host" style="min-width: 220px;">
+      <input id="licenseKey" type="text" placeholder="DWT product key (DWT-PRODUCT-KEY header)" aria-label="Product key" style="flex: 1; min-width: 220px;">
+      <input id="accessToken" type="password" placeholder="Optional Bearer token" aria-label="Bearer access token">
+    </div>
+
+    <div class="row">
+      <button id="queryBtn" type="button">Get Devices</button>
+      <select id="sources" aria-label="Scanner source" style="min-width: 200px;"></select>
+      <select id="pixelType" aria-label="Color mode">
+        <option value="0">B&amp;W</option>
+        <option value="1">Grayscale</option>
+        <option value="2" selected>Color</option>
+      </select>
+      <select id="resolution" aria-label="Resolution">
+        <option value="150">150 DPI</option>
+        <option value="200" selected>200 DPI</option>
+        <option value="300">300 DPI</option>
+      </select>
+      <label><input id="useFeeder" type="checkbox"> ADF</label>
+      <label><input id="useDuplex" type="checkbox"> Duplex</label>
+      <label><input id="showUI" type="checkbox"> Driver UI</label>
+      <button id="scanBtn" type="button">Scan</button>
+    </div>
+
+    <p id="status" role="status" aria-live="polite"></p>
+    <div class="preview"><img id="documentImage" alt="Scanned page preview"></div>
+    <div id="thumbBox" class="thumbs"></div>
+  </main>
+  <script src="scanner.js"></script>
+</body>
+</html>
